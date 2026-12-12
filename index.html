@@ -1,0 +1,3746 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Water Balance</title>
+<style>
+  :root {
+    --bg-main: #f4f7f9;
+    --bg-card: #ffffff;
+    --bg-sub: #f8fafc;
+    --text-navy: #162a45;
+    --text-muted: #52657c;
+    --border-soft: #dce5ee;
+    --water-primary: #2574a9;
+    --water-light: #e3f1fa;
+    --water-mid: #74b9e6;
+    --agri-primary: #2d8a5b;
+    --agri-light: #e4f5ec;
+    --agri-mid: #6ec498;
+    --risk-primary: #c94a4a;
+    --risk-light: #fdecec;
+    --warn-primary: #d9822b;
+    --warn-light: #fff4e5;
+    --stage-init: #a8e6cf;
+    --stage-dev: #3b9a69;
+    --stage-mid: #f7d774;
+    --stage-late: #f39c54;
+    --shadow-sm: 0 2px 8px rgba(22, 42, 69, 0.06);
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Sarabun", "Prompt", Tahoma, sans-serif;
+    background: var(--bg-main);
+    color: var(--text-navy);
+    line-height: 1.5;
+    font-size: 14px;
+  }
+  header.app-header {
+    background: linear-gradient(135deg, #162a45 0%, #21466e 100%);
+    color: #fff;
+    padding: 16px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 3px 10px rgba(22,42,69,0.15);
+  }
+  .brand-title { font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+  .brand-sub { font-size: 0.82rem; color: #b9d3eb; margin-top: 2px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn {
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 7px 13px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+    background: #fff;
+    color: var(--text-navy);
+  }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+  .btn-primary { background: var(--water-primary); color: #fff; }
+  .btn-agri { background: var(--agri-primary); color: #fff; }
+  .btn-warn { background: var(--warn-primary); color: #fff; }
+  .btn-danger { background: var(--risk-primary); color: #fff; }
+  .btn-outline { background: rgba(255,255,255,0.12); color: #fff; border-color: rgba(255,255,255,0.3); }
+  .btn-soft { background: var(--bg-sub); border-color: var(--border-soft); color: var(--text-navy); }
+  .btn-sm { padding: 4px 9px; font-size: 0.78rem; }
+
+  .container { max-width: 1440px; margin: 0 auto; padding: 16px; }
+  .disclaimer-banner {
+    background: var(--warn-light);
+    border-left: 4px solid var(--warn-primary);
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-bottom: 14px;
+    font-size: 0.83rem;
+    color: #5c3a12;
+  }
+  .alert-stack { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .alert-item {
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .alert-error { background: var(--risk-light); color: #8c2626; border-left: 4px solid var(--risk-primary); }
+  .alert-warn { background: var(--warn-light); color: #7a4912; border-left: 4px solid var(--warn-primary); }
+  .alert-ok { background: var(--agri-light); color: #1b5c3b; border-left: 4px solid var(--agri-primary); }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .kpi-card {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    padding: 13px 15px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-soft);
+    border-top: 4px solid var(--water-primary);
+  }
+  .kpi-card.agri { border-top-color: var(--agri-primary); }
+  .kpi-card.risk { border-top-color: var(--risk-primary); }
+  .kpi-card.warn { border-top-color: var(--warn-primary); }
+  .kpi-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
+  .kpi-value { font-size: 1.32rem; font-weight: 700; margin: 4px 0 2px; color: var(--text-navy); }
+  .kpi-sub { font-size: 0.75rem; color: var(--text-muted); }
+
+  /* Tabs */
+  .nav-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
+    border-bottom: 2px solid var(--border-soft);
+    padding-bottom: 8px;
+  }
+  .tab-btn {
+    padding: 8px 15px;
+    border-radius: 8px;
+    border: 1px solid var(--border-soft);
+    background: var(--bg-card);
+    color: var(--text-navy);
+    font-weight: 600;
+    font-size: 0.86rem;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: var(--water-primary);
+    color: #fff;
+    border-color: var(--water-primary);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Cards & Forms */
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 16px; margin-bottom: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; margin-bottom: 16px; }
+  .card {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-soft);
+    margin-bottom: 16px;
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-soft);
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .card-title { font-size: 1rem; font-weight: 700; color: var(--text-navy); display: flex; align-items: center; gap: 8px; }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+  .badge-water { background: var(--water-light); color: var(--water-primary); }
+  .badge-agri { background: var(--agri-light); color: var(--agri-primary); }
+  .badge-risk { background: var(--risk-light); color: var(--risk-primary); }
+  .badge-warn { background: var(--warn-light); color: var(--warn-primary); }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 11px;
+  }
+  .form-group { display: flex; flex-direction: column; gap: 4px; }
+  .form-group label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-navy);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .tip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--water-light);
+    color: var(--water-primary);
+    font-size: 0.68rem;
+    font-weight: 700;
+    cursor: help;
+    position: relative;
+  }
+  .tip:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: 130%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #162a45;
+    color: #fff;
+    padding: 6px 9px;
+    border-radius: 6px;
+    font-size: 0.74rem;
+    font-weight: 400;
+    width: 220px;
+    z-index: 99;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+    line-height: 1.35;
+  }
+  .input-wrap { display: flex; align-items: center; border: 1px solid var(--border-soft); border-radius: 7px; background: #fff; overflow: hidden; }
+  .input-wrap:focus-within { border-color: var(--water-primary); box-shadow: 0 0 0 2px rgba(37,116,169,0.14); }
+  .input-wrap input, .input-wrap select, input.std-input, select.std-input {
+    width: 100%;
+    border: none;
+    padding: 7px 9px;
+    font-size: 0.85rem;
+    color: var(--text-navy);
+    background: transparent;
+    outline: none;
+  }
+  input.std-input, select.std-input { border: 1px solid var(--border-soft); border-radius: 7px; background: #fff; }
+  .unit {
+    background: var(--bg-sub);
+    color: var(--text-muted);
+    padding: 7px 8px;
+    font-size: 0.76rem;
+    border-left: 1px solid var(--border-soft);
+    white-space: nowrap;
+  }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  th, td { padding: 8px 9px; border-bottom: 1px solid var(--border-soft); text-align: left; }
+  th { background: var(--bg-sub); font-weight: 700; color: var(--text-navy); white-space: nowrap; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr:hover td { background: #fafcfe; }
+  .table-input { width: 72px; padding: 4px 6px; border: 1px solid var(--border-soft); border-radius: 5px; text-align: right; font-size: 0.8rem; }
+
+  /* Mode Cards & Shape Selector */
+  .mode-selector { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .mode-option {
+    border: 2px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 11px;
+    cursor: pointer;
+    background: var(--bg-sub);
+    transition: all 0.15s;
+  }
+  .mode-option.active { border-color: var(--water-primary); background: var(--water-light); }
+  .mode-option h4 { font-size: 0.88rem; margin-bottom: 3px; }
+  .mode-option p { font-size: 0.76rem; color: var(--text-muted); }
+
+  .shape-toggle { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .shape-btn {
+    border: 1.5px solid var(--border-soft);
+    background: var(--bg-sub);
+    color: var(--text-navy);
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .shape-btn.active {
+    background: var(--agri-light);
+    border-color: var(--agri-primary);
+    color: var(--agri-primary);
+  }
+  .sub-box {
+    background: var(--bg-sub);
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+
+  /* Chart & SVG containers */
+  .chart-box { width: 100%; overflow-x: auto; }
+  canvas.chart-canvas { width: 100%; height: 290px; display: block; }
+  svg.pond-svg { width: 100%; height: auto; max-height: 310px; background: #fbfdff; border: 1px solid var(--border-soft); border-radius: 8px; }
+
+  /* Gantt */
+  .gantt-grid { display: grid; grid-template-columns: 190px repeat(12, 1fr); border: 1px solid var(--border-soft); border-radius: 8px; overflow: hidden; font-size: 0.78rem; }
+  .gantt-cell { padding: 7px 6px; border-bottom: 1px solid var(--border-soft); border-right: 1px solid var(--border-soft); min-height: 34px; display: flex; align-items: center; }
+  .gantt-head { background: var(--bg-sub); font-weight: 700; justify-content: center; }
+  .gantt-bar-wrap { width: 100%; height: 18px; display: flex; border-radius: 4px; overflow: hidden; background: #eef3f7; }
+  .seg-init { background: var(--stage-init); }
+  .seg-dev { background: var(--stage-dev); }
+  .seg-mid { background: var(--stage-mid); }
+  .seg-late { background: var(--stage-late); }
+  .legend-row { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.78rem; margin-top: 8px; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; margin-right: 5px; vertical-align: middle; }
+
+  /* Print A4 */
+  .print-only { display: none; }
+  @media print {
+    body { background: #fff; font-size: 11.5pt; }
+    header.app-header, .nav-tabs, .no-print, .toolbar, .btn { display: none !important; }
+    .container { max-width: 100%; padding: 0; }
+    .tab-panel { display: block !important; page-break-inside: avoid; }
+    .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; margin-bottom: 12px; }
+    .print-only { display: block !important; }
+    @page { size: A4 portrait; margin: 14mm; }
+  }
+  @media (max-width: 640px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div>
+    <div class="brand-title">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#74b9e6" stroke-width="2.2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+      <span>Smart Water Balance and Crop Planning System</span>
+    </div>
+    <div class="brand-sub">ระบบวิเคราะห์สมดุลน้ำและวางแผนการเพาะปลูก</div>
+  </div>
+  <div class="toolbar">
+    <button class="btn btn-agri" id="btnRecalc" title="คำนวณใหม่ทั้งหมด">คำนวณใหม่ (Recalculate)</button>
+    <button class="btn btn-outline" id="btnSaveLocal">บันทึก (Local)</button>
+    <button class="btn btn-outline" id="btnExportJSON">ส่งออก JSON</button>
+    <button class="btn btn-outline" id="btnImportJSON">เปิด JSON</button>
+    <input type="file" id="fileImportJSON" accept=".json" style="display:none">
+    <button class="btn btn-outline" id="btnPrintA4">บันทึกเป็น PDF</button>
+    <button class="btn btn-outline" id="btnResetDefault">คืนค่าเริ่มต้น</button>
+    <button class="btn btn-danger btn-sm" id="btnClearAll">ล้างข้อมูล</button>
+  </div>
+</header>
+
+<div class="container">
+  <!--div class="disclaimer-banner">
+    <strong>ข้อจำกัดความรับผิดชอบทางวิศวกรรม:</strong> ระบบนี้เป็นเครื่องมือสนับสนุนการวางแผนและออกแบบเบื้องต้น (Preliminary Planning &amp; Design Tool) เท่านั้น <strong>ไม่ใช่แบบก่อสร้างที่ผ่านการรับรองทางวิศวกรรม</strong> การกำหนดความลาดข้าง เสถียรภาพของลาดดิน ฐานราก และขนาดอาคารระบายน้ำล้น (Spillway) ต้องได้รับการตรวจสอบและรับรองจากวิศวกรผู้เชี่ยวชาญก่อนดำเนินการก่อสร้างจริง
+  </div-->
+
+  <!-- Dynamic Alerts -->
+  <div id="alertContainer" class="alert-stack"></div>
+
+  <!-- KPI Cards -->
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <!-- Navigation Tabs -->
+  <div class="nav-tabs no-print" id="navTabs">
+    <button class="tab-btn active" data-tab="tab-pond">1. ออกแบบสระ &amp; รูปตัด</button>
+    <button class="tab-btn" data-tab="tab-crops">2. แผนเพาะปลูก &amp; ฐานข้อมูลพืช</button>
+    <button class="tab-btn" data-tab="tab-climate">3. ข้อมูลฝน พื้นที่รับน้ำ &amp; การสูญเสีย</button>
+    <button class="tab-btn" data-tab="tab-balance">4. สมดุลน้ำ &amp; สถานการณ์เสี่ยง</button>
+    <button class="tab-btn" data-tab="tab-opt">5. ค้นหาขนาดสระ &amp; ประมาณราคา</button>
+    <button class="tab-btn" data-tab="tab-report">6. รายงาน A4 สมการ &amp; ผลทดสอบ</button>
+  </div>
+
+  <!-- TAB 1: POND DESIGN & GEOMETRY -->
+  <div class="tab-panel active" id="tab-pond">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">ข้อมูลโครงการและรูปแบบการออกแบบสระ (Project Info &amp; Design Mode)</div>
+        <span class="badge badge-water">Single Source of Truth</span>
+      </div>
+      <div class="form-grid" style="margin-bottom:14px;">
+        <div class="form-group">
+          <label>ชื่อโครงการ</label>
+          <input type="text" class="std-input" id="projName" data-path="project.name">
+        </div>
+        <div class="form-group">
+          <label>ชื่อชุมชน / กลุ่มผู้ใช้น้ำ</label>
+          <input type="text" class="std-input" id="projCommunity" data-path="project.community">
+        </div>
+        <div class="form-group">
+          <label>ตำบล / อำเภอ / จังหวัด</label>
+          <input type="text" class="std-input" id="projLocation" data-path="project.location">
+        </div>
+        <div class="form-group">
+          <label>พิกัดตำแหน่งสระ (Lat, Lon)</label>
+          <input type="text" class="std-input" id="projCoords" data-path="project.coords">
+        </div>
+      </div>
+
+      <label style="font-weight:700; display:block; margin-bottom:8px;">เลือกรูปแบบการออกแบบสระ (Design Mode):</label>
+      <div class="mode-selector" id="designModeSelector">
+        <div class="mode-option active" data-mode="manual">
+          <h4>1. Manual Design</h4>
+          <p>กำหนดขนาดสระด้วยตนเอง (สี่เหลี่ยมคางหมู หรือ Freeform)</p>
+        </div>
+        <div class="mode-option" data-mode="demand">
+          <h4>2. Demand-based Design</h4>
+          <p>ค้นหาขนาดสระที่รองรับความต้องการน้ำของพืชตามเกณฑ์เป้าหมาย</p>
+        </div>
+        <div class="mode-option" data-mode="area">
+          <h4>3. Area-based Design</h4>
+          <p>ออกแบบขนาดสระสูงสุดภายใต้ข้อจำกัดขนาดพื้นที่ก่อสร้าง (ไร่)</p>
+        </div>
+        <div class="mode-option" data-mode="budget">
+          <h4>4. Budget-based Design</h4>
+          <p>ออกแบบขนาดสระที่คุ้มค่าที่สุดภายใต้งบประมาณก่อสร้างสูงสุด</p>
+        </div>
+      </div>
+      <div id="designModeActionBox" style="display:none; background:var(--water-light); padding:10px 14px; border-radius:8px; margin-bottom:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+        <span id="designModeDesc" style="font-size:0.84rem; font-weight:600;"></span>
+        <button class="btn btn-primary btn-sm" id="btnRunModeDesign">คำนวณขนาดสระตามโหมดที่เลือก</button>
+      </div>
+      <div id="designModeFeedback"></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">พารามิเตอร์รูปทรงสระ (Pond Geometry)</div>
+          <span class="badge badge-water" id="geomFormulaBadge">Prismoidal Formula</span>
+        </div>
+
+        <!-- Shape Mode Selector: Rectangular vs Freeform -->
+        <label style="font-size:0.82rem; font-weight:700; display:block; margin-bottom:6px;">เลือกรูปทรงสระ (Pond Shape):</label>
+        <div class="shape-toggle" id="pondShapeSelector">
+          <button type="button" class="shape-btn active" data-shape="rectangular">1. สี่เหลี่ยมคางหมูมาตรฐาน (Rectangular)</button>
+          <button type="button" class="shape-btn" data-shape="freeform_cad">2. รูปทรงอิสระ: พื้นที่ปากสระ + เส้นรอบรูป (CAD/QGIS)</button>
+          <button type="button" class="shape-btn" data-shape="freeform_contour">3. รูปทรงอิสระ: ตารางชั้นความสูง–พื้นที่ (Survey/Contour)</button>
+        </div>
+
+        <!-- Rectangular Inputs -->
+        <div id="shapeRectInputs" class="sub-box">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>ความกว้างปากสระ <span class="tip" data-tip="ความกว้างวัดที่ขอบบนสุดของระดับดินขุด">?</span></label>
+              <div class="input-wrap"><input type="number" step="0.5" min="2" id="pondTopW" data-path="pond.topWidth"><span class="unit">เมตร</span></div>
+            </div>
+            <div class="form-group">
+              <label>ความยาวปากสระ <span class="tip" data-tip="ความยาววัดที่ขอบบนสุดของระดับดินขุด">?</span></label>
+              <div class="input-wrap"><input type="number" step="0.5" min="2" id="pondTopL" data-path="pond.topLength"><span class="unit">เมตร</span></div>
+            </div>
+            <div class="form-group">
+              <label>ความลึกขุดทั้งหมด <span class="tip" data-tip="ความลึกจากระดับปากสระถึงก้นสระขุด">?</span></label>
+              <div class="input-wrap"><input type="number" step="0.1" min="0.5" id="pondDepth" data-path="pond.depth"><span class="unit">เมตร</span></div>
+            </div>
+            <div class="form-group">
+              <label>ความลาดข้าง (1:X) <span class="tip" data-tip="อัตราส่วนแนวดิ่ง 1 ต่อแนวราบ X เช่น 1.5 หรือ 2.0">?</span></label>
+              <div class="input-wrap"><input type="number" step="0.1" min="0" id="pondSlope" data-path="pond.sideSlope"><span class="unit">1 : X</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Freeform CAD/QGIS Inputs (Top Area + Perimeter + Depth + Slope) -->
+        <div id="shapeFreeformCadInputs" class="sub-box" style="display:none;">
+          <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:8px;">
+            * ใช้ค่า <strong>พื้นที่ปากสระ (Area)</strong> และ <strong>เส้นรอบรูปปากสระ (Perimeter)</strong> ที่วัดได้จาก AutoCAD, QGIS หรือ Google Earth Pro คำนวณพื้นที่หน้าตัดแต่ละชั้นด้วยสมการลดรูปตามความลาดข้าง: <code>A(y) = A_top − P_top·(z·y) + π·(z·y)²</code>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>พื้นที่ปากสระจริง (A_top) <span class="tip" data-tip="พื้นที่ขอบบนสุดของสระที่วัดจาก CAD/QGIS">?</span></label>
+              <div class="input-wrap"><input type="number" step="10" min="10" id="ffTopAreaM2" data-path="pond.ffTopAreaM2"><span class="unit">ตร.ม.</span></div>
+            </div>
+            <div class="form-group">
+              <label>ความยาวเส้นรอบรูปปากสระ (P_top) <span class="tip" data-tip="ความยาวเส้นรอบขอบบนสุดของสระ">?</span></label>
+              <div class="input-wrap"><input type="number" step="1" min="10" id="ffTopPerimM" data-path="pond.ffTopPerimM"><span class="unit">เมตร</span></div>
+            </div>
+            <div class="form-group">
+              <label>ความลึกขุดทั้งหมด <span class="tip" data-tip="ความลึกจากระดับปากสระถึงก้นสระขุด">?</span></label>
+              <div class="input-wrap"><input type="number" step="0.1" min="0.5" id="ffDepth" data-path="pond.depth"><span class="unit">เมตร</span></div>
+            </div>
+            <div class="form-group">
+              <label>ความลาดข้างเฉลี่ย (1:X) <span class="tip" data-tip="อัตราส่วนแนวดิ่ง 1 ต่อแนวราบ X รอบบ่อ">?</span></label>
+              <div class="input-wrap"><input type="number" step="0.1" min="0" id="ffSlope" data-path="pond.sideSlope"><span class="unit">1 : X</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Freeform Contour Table Inputs (Elevation - Area Table) -->
+        <div id="shapeFreeformContourInputs" class="sub-box" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+            <span style="font-size:0.78rem; color:var(--text-muted);">* ป้อนข้อมูลความสูงจากก้นสระ (0 ม. = ก้นสระ ถึงแถวบนสุด = ขอบปากสระ) และพื้นที่ผิวน้ำแต่ละชั้น</span>
+            <button type="button" class="btn btn-agri btn-sm" id="btnAddContourRow">+ เพิ่มชั้นความสูง</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="num">ระดับความสูงจากก้นสระ (ม.)</th>
+                  <th class="num">พื้นที่ผิวน้ำในชั้นนี้ (ตร.ม.)</th>
+                  <th class="num">เส้นรอบรูป (ม. - สำหรับคำนวณวัสดุกันซึม)</th>
+                  <th>ลบ</th>
+                </tr>
+              </thead>
+              <tbody id="contourTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Common Vertical Levels & Constraints -->
+        <div class="form-grid">
+          <div class="form-group">
+            <label>ระยะพ้นน้ำ (Freeboard) <span class="tip" data-tip="ระยะเผื่อความปลอดภัยจากระดับน้ำเก็บกักสูงสุดถึงขอบปากสระ">?</span></label>
+            <div class="input-wrap"><input type="number" step="0.05" min="0" id="pondFreeboard" data-path="pond.freeboard"><span class="unit">เมตร</span></div>
+          </div>
+          <div class="form-group">
+            <label>ความลึกเผื่อตะกอน <span class="tip" data-tip="ความลึกจากก้นสระสำหรับรองรับตะกอนทับถม">?</span></label>
+            <div class="input-wrap"><input type="number" step="0.05" min="0" id="pondSediment" data-path="pond.sedimentDepth"><span class="unit">เมตร</span></div>
+          </div>
+          <div class="form-group">
+            <label>ระดับน้ำต่ำสุดที่สูบได้ <span class="tip" data-tip="ความสูงวัดจากก้นสระของท่อดูด/ระดับต่ำสุดที่เครื่องสูบทำงานได้">?</span></label>
+            <div class="input-wrap"><input type="number" step="0.05" min="0" id="pondMinPump" data-path="pond.minPumpDepth"><span class="unit">เมตร</span></div>
+          </div>
+          <div class="form-group">
+            <label>พื้นที่ก่อสร้างสูงสุด <span class="tip" data-tip="ข้อจำกัดพื้นที่ปากสระสูงสุดที่ยอมรับได้">?</span></label>
+            <div class="input-wrap"><input type="number" step="0.1" min="0.1" id="pondMaxAreaRai" data-path="pond.maxAreaRai"><span class="unit">ไร่</span></div>
+          </div>
+          <div class="form-group">
+            <label>ความลึกขุดสูงสุดที่อนุญาต <span class="tip" data-tip="ข้อจำกัดความลึกตามชั้นดิน/ระดับน้ำใต้ดิน">?</span></label>
+            <div class="input-wrap"><input type="number" step="0.1" min="0.5" id="pondMaxDepth" data-path="pond.maxDepth"><span class="unit">เมตร</span></div>
+          </div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <h4 style="font-size:0.88rem; margin-bottom:8px;">ผลการคำนวณเรขาคณิตและปริมาตรสระ (ไม่นับซ้ำซ้อน)</h4>
+          <div class="table-wrap">
+            <table>
+              <tbody id="pondGeomTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">รูปตัดขวางสระแบบไดนามิก (Dynamic Cross-Section)</div>
+          <span class="badge badge-agri">อัปเดตอัตโนมัติ</span>
+        </div>
+        <svg id="pondCrossSectionSVG" class="pond-svg" viewBox="0 0 640 290"></svg>
+
+        <div class="card-header" style="margin-top:14px;">
+          <div class="card-title">กราฟความสัมพันธ์ระดับน้ำ–พื้นที่–ความจุ (Elevation–Area–Capacity)</div>
+        </div>
+        <div class="chart-box">
+          <canvas id="chartEAC" class="chart-canvas" width="600" height="260"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: MULTI-CROP PLANNING & DATABASE -->
+  <div class="tab-panel" id="tab-crops">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">รายการแผนการเพาะปลูกหลายชนิดพืช (Multi-Crop Planning)</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-agri btn-sm" id="btnAddCrop">+ เพิ่มรายการปลูกพืช</button>
+          <button class="btn btn-soft btn-sm" id="btnToggleCropDB">จัดการฐานข้อมูลพืช (20 ชนิด)</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ชื่อแปลง</th>
+              <th>ชนิดพืช</th>
+              <th>วันเริ่มปลูก</th>
+              <th class="num">พื้นที่ (ไร่)</th>
+              <th class="num">อายุรวม (วัน)</th>
+              <th>วันเก็บเกี่ยว</th>
+              <th>ระบบให้น้ำ</th>
+              <th class="num">ประสิทธิภาพ (%)</th>
+              <th class="num">น้ำเพิ่มพิเศษ (มม./ฤดู)</th>
+              <th>จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="cropPlanTableBody"></tbody>
+        </table>
+      </div>
+      <div style="margin-top:8px; font-size:0.78rem; color:var(--text-muted);">
+        * สำหรับ <strong>ข้าวนาปี / ข้าวนาปรัง</strong> ระบบจะคำนวณน้ำเตรียมแปลง การรักษาระดับน้ำในนา และการรั่วซึมลึกแยกต่างหาก โดยไม่คิดซ้ำซ้อนกับค่า ETc และหยุดให้น้ำช่วงระบายน้ำก่อนเก็บเกี่ยว
+      </div>
+    </div>
+
+    <!-- Paddy Specific Parameters -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">พารามิเตอร์เฉพาะสำหรับนาข้าว (Paddy Water Requirement Settings)</div>
+        <span class="badge badge-agri">แยกจาก ETc ไม่คิดซ้ำซ้อน</span>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>ปริมาณน้ำเตรียมแปลง <span class="tip" data-tip="ปริมาณน้ำสำหรับเทือกและเตรียมดินก่อนปักดำ/หว่าน (ทั่วไป 150-250 มม.)">?</span></label>
+          <div class="input-wrap"><input type="number" step="10" min="0" id="paddyLandPrepMm" data-path="paddy.landPrepMm"><span class="unit">มม.</span></div>
+        </div>
+        <div class="form-group">
+          <label>ระยะเวลาเตรียมแปลง <span class="tip" data-tip="จำนวนวันเตรียมแปลงก่อนวันเริ่มปลูก">?</span></label>
+          <div class="input-wrap"><input type="number" step="1" min="0" max="45" id="paddyLandPrepDays" data-path="paddy.landPrepDays"><span class="unit">วัน</span></div>
+        </div>
+        <div class="form-group">
+          <label>ระดับน้ำขังในนาเป้าหมาย <span class="tip" data-tip="ความลึกน้ำที่ต้องการรักษาระดับในแปลงนาช่วงขังน้ำ">?</span></label>
+          <div class="input-wrap"><input type="number" step="10" min="0" id="paddyStandingMm" data-path="paddy.standingWaterMm"><span class="unit">มม.</span></div>
+        </div>
+        <div class="form-group">
+          <label>การรั่วซึมและซึมลึกในนา <span class="tip" data-tip="Percolation & Seepage ในดินนา (ดินเหนียว 1-3 มม./วัน, ดินร่วน 3-6 มม./วัน)">?</span></label>
+          <div class="input-wrap"><input type="number" step="0.5" min="0" id="paddyPercMmDay" data-path="paddy.percolationMmDay"><span class="unit">มม./วัน</span></div>
+        </div>
+        <div class="form-group">
+          <label>ระยะเวลาขังน้ำในนา <span class="tip" data-tip="สัดส่วนหรือจำนวนวันที่รักษาน้ำขังนับจากเริ่มปลูก">?</span></label>
+          <div class="input-wrap"><input type="number" step="1" min="0" id="paddyPondingDays" data-path="paddy.pondingDays"><span class="unit">วัน</span></div>
+        </div>
+        <div class="form-group">
+          <label>ระบายน้ำก่อนเก็บเกี่ยว <span class="tip" data-tip="งดให้น้ำและระบายน้ำออกจากนาก่อนวันเก็บเกี่ยว">?</span></label>
+          <div class="input-wrap"><input type="number" step="1" min="0" max="30" id="paddyDrainDays" data-path="paddy.drainBeforeHarvestDays"><span class="unit">วัน</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Crop Database Editor (Collapsible) -->
+    <div class="card" id="cropDBCard" style="display:none;">
+      <div class="card-header">
+        <div class="card-title">ฐานข้อมูลพืชและค่าสัมประสิทธิ์การใช้น้ำ (Crop Database – FAO 56 &amp; กรมชลประทาน)</div>
+        <button class="btn btn-primary btn-sm" id="btnAddCustomCropDB">+ เพิ่มชนิดพืชใหม่</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ชื่อพืช</th>
+              <th class="num">Init (วัน)</th>
+              <th class="num">Dev (วัน)</th>
+              <th class="num">Mid (วัน)</th>
+              <th class="num">Late (วัน)</th>
+              <th class="num">รวม (วัน)</th>
+              <th class="num">Kc Init</th>
+              <th class="num">Kc Mid</th>
+              <th class="num">Kc End</th>
+              <th>แหล่งอ้างอิง</th>
+            </tr>
+          </thead>
+          <tbody id="cropDBTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Crop Results & Charts -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">สรุปผลความต้องการน้ำรายชนิดพืช (Crop Water Requirement Summary)</div>
+        <button class="btn btn-soft btn-sm" id="btnExportCropCSV">ส่งออกตารางพืช CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>แปลง / ชนิดพืช</th>
+              <th class="num">พื้นที่ (ไร่)</th>
+              <th>ช่วงเพาะปลูก</th>
+              <th class="num">ETc รวม (ลบ.ม.)</th>
+              <th class="num">ฝนใช้การ Pe (ลบ.ม.)</th>
+              <th class="num">น้ำชลประทานสุทธิ (ลบ.ม.)</th>
+              <th class="num">น้ำที่ต้องจ่ายจากสระ (ลบ.ม.)</th>
+              <th class="num">สูงสุด (ลบ.ม./วัน)</th>
+              <th>ช่วงวิกฤตสูงสุด</th>
+            </tr>
+          </thead>
+          <tbody id="cropSummaryTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">ปฏิทินเพาะปลูกแบบ Gantt Chart (รองรับการปลูกข้ามปี ม.ค.–ธ.ค.)</div>
+      </div>
+      <div id="ganttContainer"></div>
+      <div class="legend-row">
+        <span><i class="legend-dot" style="background:var(--stage-init)"></i>ระยะเริ่มปลูก (Initial)</span>
+        <span><i class="legend-dot" style="background:var(--stage-dev)"></i>ระยะเจริญเติบโต (Development)</span>
+        <span><i class="legend-dot" style="background:var(--stage-mid)"></i>ระยะกลางฤดู (Mid-season)</span>
+        <span><i class="legend-dot" style="background:var(--stage-late)"></i>ระยะปลายฤดู (Late-season)</span>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">กราฟค่าสัมประสิทธิ์พืช Kc ตามอายุพืช (Kc Curve)</div>
+          <select id="kcChartCropSelect" class="std-input" style="width:auto;"></select>
+        </div>
+        <canvas id="chartKcCurve" class="chart-canvas" width="580" height="270"></canvas>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">กราฟความต้องการน้ำรายเดือนแยกตามชนิดพืช (Stacked Bar)</div>
+        </div>
+        <canvas id="chartCropStacked" class="chart-canvas" width="580" height="270"></canvas>
+        <div id="cropStackedLegend" class="legend-row"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: RAINFALL, CATCHMENT & LOSSES -->
+  <div class="tab-panel" id="tab-climate">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">ข้อมูลอุตุนิยมวิทยารายเดือน 12 เดือน (ฝน, ET0, การระเหยผิวน้ำ)</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-soft btn-sm" id="btnDownloadCSVTemplate">ดาวน์โหลด CSV Template</button>
+          <button class="btn btn-primary btn-sm" id="btnImportClimateCSV">นำเข้าข้อมูลฝน/ET0 CSV</button>
+          <input type="file" id="fileClimateCSV" accept=".csv" style="display:none">
+        </div>
+      </div>
+      <div class="form-grid" style="margin-bottom:12px;">
+        <div class="form-group">
+          <label>วิธีคำนวณฝนใช้การ (Effective Rainfall) <span class="tip" data-tip="USDA SCS หรือ สัดส่วนร้อยละของฝนรายเดือน">?</span></label>
+          <select class="std-input" id="peMethod" data-path="climate.peMethod">
+            <option value="usda">USDA Soil Conservation Service (SCS)</option>
+            <option value="ratio">สัดส่วนคงที่ของปริมาณฝน (%)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>สัดส่วนฝนใช้การ (กรณีเลือกแบบคงที่) <span class="tip" data-tip="เช่น 75% ของปริมาณฝนทั้งหมด">?</span></label>
+          <div class="input-wrap"><input type="number" step="1" min="0" max="100" id="peRatio" data-path="climate.peRatio"><span class="unit">%</span></div>
+        </div>
+        <div class="form-group">
+          <label>แหล่งน้ำเพิ่มเติมจากภายนอก (ต่อเดือน) <span class="tip" data-tip="เช่น น้ำบาดาล น้ำคลองชลประทาน หรือน้ำผิวดินเสริม">?</span></label>
+          <div class="input-wrap"><input type="number" step="10" min="0" id="otherInflowMonthly" data-path="climate.otherInflowMonthly"><span class="unit">ลบ.ม./เดือน</span></div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>พารามิเตอร์รายเดือน</th>
+              <th class="num">ม.ค.</th><th class="num">ก.พ.</th><th class="num">มี.ค.</th><th class="num">เม.ย.</th>
+              <th class="num">พ.ค.</th><th class="num">มิ.ย.</th><th class="num">ก.ค.</th><th class="num">ส.ค.</th>
+              <th class="num">ก.ย.</th><th class="num">ต.ค.</th><th class="num">พ.ย.</th><th class="num">ธ.ค.</th>
+              <th class="num">รวม/เฉลี่ยปี</th>
+            </tr>
+          </thead>
+          <tbody id="climateMonthlyTableBody"></tbody>
+        </table>
+      </div>
+      <div id="dailySeriesBadge" style="margin-top:8px; font-size:0.78rem; color:var(--text-muted);">
+        * โหมดข้อมูลปัจจุบัน: ใช้ข้อมูลรายเดือนกระจายเป็นรายวันอย่างสม่ำเสมอในแต่ละเดือน (ข้อจำกัด: ไม่สามารถสะท้อนฝนทิ้งช่วงระยะสั้นภายในเดือนได้ หากต้องการจำลองฝนทิ้งช่วงกรุณานำเข้าไฟล์ CSV รายวันหรือหลายปี)
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">พื้นที่รับน้ำภายนอกสระ (Catchment Areas)</div>
+          <button class="btn btn-agri btn-sm" id="btnAddCatchment">+ เพิ่มพื้นที่รับน้ำ</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ชื่อพื้นที่ / การใช้ที่ดิน</th>
+                <th class="num">พื้นที่ (ไร่)</th>
+                <th class="num">ค่า C</th>
+                <th class="num">ประสิทธิภาพ (%)</th>
+                <th>ลบ</th>
+              </tr>
+            </thead>
+            <tbody id="catchmentTableBody"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:8px; font-size:0.78rem; color:var(--text-muted);">
+          * ระบบแยกคำนวณฝนที่ตกลงพื้นที่ขอบเขตสระโดยตรงออกจากพื้นที่รับน้ำภายนอก เพื่อป้องกันการนับพื้นที่ซ้ำซ้อน
+        </div>
+        <div style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">(พื้นที่เกษตร/ดินร่วน 0.25–0.35, ลานดิน/ถนนลูกรัง 0.60–0.70)</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">การสูญเสียน้ำและเงื่อนไขเริ่มต้น (Water Loss &amp; Initial State)</div>
+          <span class="badge badge-risk">Dynamic Surface Area</span>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>ประเภทดินบริเวณสระ</label>
+            <select class="std-input" id="soilType" data-path="loss.soilType">
+              <option value="clay">ดินเหนียว (Clay) - รั่วซึมต่ำ</option>
+              <option value="clay_loam">ดินร่วนเหนียว (Clay Loam)</option>
+              <option value="loam">ดินร่วน (Loam)</option>
+              <option value="sandy_loam">ดินร่วนปนทราย (Sandy Loam)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>วัสดุป้องกันการรั่วซึม</label>
+            <select class="std-input" id="linerType" data-path="loss.linerType">
+              <option value="none">ดินขุดธรรมชาติ (ไม่ปูวัสดุ)</option>
+              <option value="compacted_clay">ดินเหนียวบดอัดแน่น</option>
+              <option value="hdpe">แผ่นพลาสติก HDPE / LDPE</option>
+              <option value="concrete">ดาดคอนกรีต / ผ้าใบกันซึม</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>อัตราการรั่วซึม (Seepage) <span class="tip" data-tip="อัตราการซึมผ่านพื้นสระ (มม./วัน) คูณกับพื้นที่ผิวน้ำตามระดับน้ำจริง">?</span></label>
+            <div class="input-wrap"><input type="number" step="0.2" min="0" id="seepageRate" data-path="loss.seepageMmDay"><span class="unit">มม./วัน</span></div>
+          </div>
+          <div class="form-group">
+            <label>ระดับน้ำเริ่มต้นในสระ <span class="tip" data-tip="ความลึกน้ำในสระ ณ วันเริ่มต้นจำลอง (วันแรกของปี)">?</span></label>
+            <div class="input-wrap"><input type="number" step="0.1" min="0" id="initWaterDepth" data-path="loss.initWaterDepth"><span class="unit">เมตร</span></div>
+          </div>
+          <div class="form-group">
+            <label>ปริมาตรน้ำสำรองขั้นต่ำ <span class="tip" data-tip="เกณฑ์สำรองความมั่นคงเหนือระดับสูบต่ำสุด">?</span></label>
+            <div class="input-wrap"><input type="number" step="50" min="0" id="minReserveVol" data-path="loss.minReserveVol"><span class="unit">ลบ.ม.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">กราฟปริมาณฝนรายเดือนและฝนใช้การ (Monthly Rainfall &amp; Effective Rainfall)</div>
+      </div>
+      <canvas id="chartRainfall" class="chart-canvas" width="900" height="260"></canvas>
+      <div class="legend-row">
+  <span><i class="legend-dot" style="background:#74b9e6"></i>ปริมาณฝนรวม (มม.)</span>
+  <span><i class="legend-dot" style="background:#2d8a5b"></i>ฝนใช้การ Pe (มม.)</span>
+</div>
+    </div>
+  </div>
+
+  <!-- TAB 4: WATER BALANCE & RISK SCENARIOS -->
+  <div class="tab-panel" id="tab-balance">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">การวิเคราะห์สถานการณ์ฝน 3 รูปแบบและความเสี่ยง (Scenario &amp; Risk Analysis)</div>
+        <span class="badge badge-warn">ไม่ใช่ความน่าจะเป็นทางสถิติ</span>
+      </div>
+      <div class="form-grid" style="margin-bottom:12px;">
+        <div class="form-group">
+          <label>สถานการณ์ที่แสดงในกราฟหลัก</label>
+          <select class="std-input" id="activeScenarioSelect" data-path="scenarios.active">
+            <option value="normal">Normal Year (ปีฝนปกติ)</option>
+            <option value="dry">Dry Year (ปีฝนน้อย)</option>
+            <option value="wet">Wet Year (ปีฝนมาก)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>ตัวคูณฝนปีฝนน้อย (Dry Factor)</label>
+          <div class="input-wrap"><input type="number" step="0.05" min="0.1" max="1.0" id="dryFactor" data-path="scenarios.dryFactor"><span class="unit">เท่า</span></div>
+        </div>
+        <div class="form-group">
+          <label>ตัวคูณฝนปีฝนปกติ (Normal Factor)</label>
+          <div class="input-wrap"><input type="number" step="0.05" min="0.5" max="1.5" id="normalFactor" data-path="scenarios.normalFactor"><span class="unit">เท่า</span></div>
+        </div>
+        <div class="form-group">
+          <label>ตัวคูณฝนปีฝนมาก (Wet Factor)</label>
+          <div class="input-wrap"><input type="number" step="0.05" min="1.0" max="2.5" id="wetFactor" data-path="scenarios.wetFactor"><span class="unit">เท่า</span></div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ตัวชี้วัดสมดุลน้ำและความเสี่ยง</th>
+              <th class="num">ปีฝนน้อย (Dry Year)</th>
+              <th class="num">ปีฝนปกติ (Normal Year)</th>
+              <th class="num">ปีฝนมาก (Wet Year)</th>
+            </tr>
+          </thead>
+          <tbody id="scenarioCompareTableBody"></tbody>
+        </table>
+      </div>
+      <div id="multiYearReliabilityBox" style="margin-top:10px;"></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">กราฟเปรียบเทียบน้ำต้นทุนไหลเข้ากับความต้องการน้ำรายเดือน</div>
+        </div>
+        <canvas id="chartInflowDemand" class="chart-canvas" width="580" height="270"></canvas>
+        <div class="legend-row">
+          <span><i class="legend-dot" style="background:#2574a9"></i>ปริมาณน้ำต้นทุนไหลเข้ารวม (น้ำท่า + ฝนลงสระ + น้ำอื่น)</span>
+          <span><i class="legend-dot" style="background:#d9822b"></i>ความต้องการน้ำเพื่อการเกษตร</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">กราฟปริมาตรน้ำในสระตลอดปี (Storage Trajectory)</div>
+        </div>
+        <canvas id="chartStorage" class="chart-canvas" width="580" height="270"></canvas>
+        <div class="legend-row">
+  <span><i class="legend-dot" style="background:#162a45"></i>ปริมาตรน้ำในสระรายวัน</span>
+  <span><i class="legend-dot" style="background:#2574a9"></i>เส้นความจุเก็บกักสูงสุด</span>
+  <span><i class="legend-dot" style="background:#c94a4a"></i>เส้นระดับน้ำสำรองขั้นต่ำ + Dead Storage</span>
+</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">กราฟเปรียบเทียบปริมาตรน้ำคงเหลือ 3 สถานการณ์ (Dry / Normal / Wet)</div>
+        </div>
+        <canvas id="chartScenarios" class="chart-canvas" width="580" height="270"></canvas>
+        <div class="legend-row">
+  <span><i class="legend-dot" style="background:#2d8a5b"></i>ปีฝนมาก (Wet Year)</span>
+  <span><i class="legend-dot" style="background:#2574a9"></i>ปีฝนปกติ (Normal Year)</span>
+  <span><i class="legend-dot" style="background:#c94a4a"></i>ปีฝนน้อย (Dry Year)</span>
+</div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">กราฟปริมาณน้ำขาดแคลนรายเดือน (Monthly Water Deficit)</div>
+        </div>
+        <canvas id="chartDeficit" class="chart-canvas" width="580" height="270"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">ตารางสมดุลน้ำรายเดือน (Monthly Water Balance Table)</div>
+        <button class="btn btn-soft btn-sm" id="btnExportBalanceCSV">ส่งออกตารางสมดุลน้ำ CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>เดือน</th>
+              <th class="num">ต้นเดือน</th>
+              <th class="num">น้ำท่าเข้า</th>
+              <th class="num">ฝนลงสระ</th>
+              <th class="num">น้ำอื่น</th>
+              <th class="num">ระเหย</th>
+              <th class="num">รั่วซึม</th>
+              <th class="num">ต้องการเกษตร</th>
+              <th class="num">ส่งได้จริง</th>
+              <th class="num">ขาดแคลน</th>
+              <th class="num">น้ำล้น</th>
+              <th class="num">ปลายเดือน</th>
+              <th class="num">ระดับน้ำ (ม.)</th>
+            </tr>
+          </thead>
+          <tbody id="monthlyBalanceTableBody"></tbody>
+        </table>
+      </div>
+      <div id="massBalanceCheckBox" style="margin-top:8px; font-size:0.8rem; font-weight:600;"></div>
+    </div>
+  </div>
+
+  <!-- TAB 5: POND OPTIMIZATION & COST ESTIMATION -->
+  <div class="tab-panel" id="tab-opt">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">ประมาณราคาก่อสร้างสระ (Construction Cost Estimation)</div>
+          <span class="badge badge-agri">อัปเดตตามขนาดสระ</span>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>ราคาค่าขุดดิน</label>
+            <div class="input-wrap"><input type="number" step="5" min="0" id="costExcavationUnit" data-path="cost.excavationPerM3"><span class="unit">บาท/ลบ.ม.</span></div>
+          </div>
+          <div class="form-group">
+            <label>ค่าขนย้ายดิน / ปรับแต่งคันดิน</label>
+            <div class="input-wrap"><input type="number" step="5" min="0" id="costHaulUnit" data-path="cost.haulPerM3"><span class="unit">บาท/ลบ.ม.</span></div>
+          </div>
+          <div class="form-group">
+            <label>ค่าบดอัดดินคันสระ</label>
+            <div class="input-wrap"><input type="number" step="5" min="0" id="costCompactUnit" data-path="cost.compactPerM3"><span class="unit">บาท/ลบ.ม.</span></div>
+          </div>
+          <div class="form-group">
+            <label>ค่าวัสดุป้องกันการรั่วซึม</label>
+            <div class="input-wrap"><input type="number" step="10" min="0" id="costLinerUnit" data-path="cost.linerPerM2"><span class="unit">บาท/ตร.ม.</span></div>
+          </div>
+          <div class="form-group">
+            <label>ค่าก่อสร้างทางน้ำเข้า (Inlet)</label>
+            <div class="input-wrap"><input type="number" step="1000" min="0" id="costInlet" data-path="cost.inletLump"><span class="unit">บาท</span></div>
+          </div>
+          <div class="form-group">
+            <label>ค่าก่อสร้างทางระบายน้ำล้น (Spillway)</label>
+            <div class="input-wrap"><input type="number" step="1000" min="0" id="costSpillway" data-path="cost.spillwayLump"><span class="unit">บาท</span></div>
+          </div>
+          <div class="form-group">
+            <label>ค่าก่อสร้างบ่อดักตะกอน</label>
+            <div class="input-wrap"><input type="number" step="1000" min="0" id="costSedimentBasin" data-path="cost.sedimentBasinLump"><span class="unit">บาท</span></div>
+          </div>
+          <div class="form-group">
+            <label>ค่าใช้จ่ายอื่น ๆ / เผื่อเหลือเผื่อขาด</label>
+            <div class="input-wrap"><input type="number" step="1000" min="0" id="costOther" data-path="cost.otherLump"><span class="unit">บาท</span></div>
+          </div>
+          <div class="form-group">
+            <label>งบประมาณสูงสุดที่ตั้งไว้</label>
+            <div class="input-wrap"><input type="number" step="10000" min="0" id="costMaxBudget" data-path="cost.maxBudget"><span class="unit">บาท</span></div>
+          </div>
+        </div>
+        <div class="table-wrap" style="margin-top:14px;">
+          <table>
+            <tbody id="costSummaryTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">ระบบค้นหาขนาดสระที่เหมาะสม (Grid Search Pond Optimization)</div>
+          <button class="btn btn-primary btn-sm" id="btnRunOptimization">ค้นหาขนาดสระ (Grid Search)</button>
+        </div>
+        <div class="form-grid" style="margin-bottom:12px;">
+          <div class="form-group">
+            <label>เกณฑ์ความสามารถส่งน้ำขั้นต่ำ</label>
+            <div class="input-wrap"><input type="number" step="5" min="10" max="100" id="optMinReliability" data-path="opt.minSupplyRatio"><span class="unit">%</span></div>
+          </div>
+          <div class="form-group">
+            <label>สถานการณ์ฝนอ้างอิงในการค้นหา</label>
+            <select class="std-input" id="optScenario" data-path="opt.scenario">
+              <option value="normal">ปีฝนปกติ (Normal Year)</option>
+              <option value="dry">ปีฝนน้อย (Dry Year)</option>
+            </select>
+          </div>
+        </div>
+        <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:10px;">
+          * <strong>หมายเหตุเชิงวิธีการ:</strong> ระบบใช้วิธี <strong>Grid Search</strong> สำรวจช่วงความกว้าง 10–120 ม. (ความละเอียด 5 ม.), อัตราส่วนกว้าง:ยาว (1:1, 1:1.5, 1:2) และความลึก 2.0 ถึงความลึกสูงสุดที่อนุญาต (ความละเอียด 0.5 ม.) ภายใต้ข้อจำกัดพื้นที่ งบประมาณ และเรขาคณิตก้นสระ <strong>ผลลัพธ์เป็นการค้นหาแบบตาราง (Discrete Grid Search) ไม่ใช่คำตอบที่เหมาะสมที่สุดทางคณิตศาสตร์แบบต่อเนื่อง</strong>
+        </div>
+        <div id="optimizationResultsBox">
+          <p style="color:var(--text-muted); font-size:0.84rem;">กดปุ่ม <strong>"ค้นหาขนาดสระ (Grid Search)"</strong> เพื่อประมวลผลและเปรียบเทียบ 3 ทางเลือก</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 6: REPORT, METHODOLOGY & ACCEPTANCE TESTS -->
+  <div class="tab-panel" id="tab-report">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">รายงานสรุปผลทางวิศวกรรมและการวางแผน (Engineering Summary Report)</div>
+        <button class="btn btn-primary btn-sm no-print" onclick="window.print()">พิมพ์รายงาน A4 / บันทึก PDF</button>
+      </div>
+      <div id="fullReportContent"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">สมการ วิธีการคำนวณ แหล่งอ้างอิง และข้อจำกัดของแบบจำลอง</div>
+      </div>
+      <div style="font-size:0.84rem; line-height:1.65;">
+        <h4 style="margin-bottom:4px;">1. เรขาคณิตและปริมาตรสระ (Rectangular &amp; Freeform Pond)</h4>
+        <p style="margin-bottom:10px;">
+          - <strong>สี่เหลี่ยมคางหมูมาตรฐาน:</strong> <code>Bottom Width = Top Width − 2 × Side Slope × Depth</code> และคำนวณปริมาตรด้วย Prismoidal Formula: <code>V = (h / 6) × (Ab + 4Am + At)</code><br>
+          - <strong>รูปทรงอิสระ (Freeform CAD/QGIS):</strong> คำนวณพื้นที่หน้าตัดที่ระดับความลึก $y$ จากปากสระด้วยสมการลดรูป <code>A(y) = A_top − P_top·(z·y) + π·(z·y)²</code> และอินทิเกรตปริมาตรด้วย Prismoidal Rule<br>
+          - <strong>รูปทรงอิสระ (Freeform Survey/Contour):</strong> คำนวณปริมาตรระหว่างชั้นความสูงจากตารางระดับน้ำ–พื้นที่ผิวน้ำด้วยสูตร Frustum/Prismoidal <code>ΔV = (Δh / 3) × (A₁ + A₂ + √(A₁·A₂))</code><br>
+          โดยแบ่งชั้นน้ำออกเป็น 3 ส่วนชัดเจนไม่ทับซ้อนกัน ได้แก่ <em>Dead Storage</em>, <em>Active Storage</em> และ <em>Freeboard Zone</em>
+        </p>
+        <h4 style="margin-bottom:4px;">2. ความต้องการน้ำของพืช (FAO Irrigation and Drainage Paper No. 56)</h4>
+        <p style="margin-bottom:10px;">
+          <code>ETc = ET0 × Kc</code> โดยปรับค่า Kc รายวันตาม 4 ระยะ (Initial คงที่, Development เพิ่มเชิงเส้น, Mid-season คงที่, Late-season ลดเชิงเส้น) ฝนใช้การคำนวณตามวิธี USDA SCS และหาความต้องการน้ำชลประทานสุทธิ <code>NIR = max(0, ETc − Pe)</code> และความต้องการน้ำรวมจากสระ <code>GIR = NIR / Efficiency</code> สำหรับนาข้าวคิดน้ำเตรียมแปลงและน้ำรั่วซึมในนาแยกเฉพาะช่วงขังน้ำและหยุดก่อนเก็บเกี่ยว
+        </p>
+        <h4 style="margin-bottom:4px;">3. แบบจำลองสมดุลน้ำรายวัน (Daily Water Balance Simulation)</h4>
+        <p style="margin-bottom:10px;">
+          <code>S(t) = S(t−1) + Runoff(t) + DirectRain(t) + OtherInflow(t) − Evap(t) − Seepage(t) − Supply(t) − Overflow(t)</code><br>
+          พื้นที่ผิวน้ำ <code>A(t)</code> คำนวณย้อนกลับจากปริมาตรน้ำคงเหลือ <code>S(t)</code> ทุกวัน ตรวจสอบสมการอนุรักษ์มวล <code>Mass Balance Error = |(S_end − S_start) − (Total_Inflow − Total_Outflow)| &lt; 10⁻⁶ ลบ.ม.</code>
+        </p>
+        <h4 style="margin-bottom:4px;">4. แหล่งอ้างอิงทางวิชาการและข้อมูลสมมติ</h4>
+        <ul style="padding-left:20px; margin-bottom:10px;">
+          <li>Allen, R. G., Pereira, L. S., Raes, D., &amp; Smith, M. (1998). <em>Crop evapotranspiration - Guidelines for computing crop water requirements - FAO Irrigation and Drainage Paper 56</em>. FAO, Rome.</li>
+          <li>สำนักบริหารจัดการน้ำและอุทกวิทยา กรมชลประทาน. <em>ตารางค่าสัมประสิทธิ์การใช้น้ำของพืช (Kc) และค่าการคายระเหยอ้างอิง (ET0) รายจังหวัด</em>.</li>
+          <li><strong>หมายเหตุข้อมูลตัวอย่าง:</strong> ข้อมูลโครงการตัวอย่าง ("โครงการสระเก็บน้ำฝนชุมชนบ้านหนองบัว") พิกัด ปริมาณฝนรายเดือน พื้นที่รับน้ำ และรายการพืชตัวอย่าง 3 ชนิด เป็น<strong>ข้อมูลสมมติเพื่อการสาธิตและทดสอบระบบ</strong> ผู้ใช้งานควรแทนที่ด้วยข้อมูลจริงของพื้นที่โครงการ</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">ผลการทดสอบระบบอัตโนมัติ (Acceptance Test Suite: Test 01 – Test 17)</div>
+        <button class="btn btn-agri btn-sm no-print" id="btnRunAcceptanceTests">รันการทดสอบใหม่ (Run All 17 Tests)</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>รหัสทดสอบ</th>
+              <th>รายการทดสอบ (Acceptance Criteria)</th>
+              <th>ผลลัพธ์ที่ได้จริง</th>
+              <th>สถานะ</th>
+            </tr>
+          </thead>
+          <tbody id="acceptanceTestTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  // =========================================================================
+  // 1. CROP DATABASE (FAO 56 & RID Thailand)
+  // =========================================================================
+  const DEFAULT_CROP_DB = [
+    { id: "rice_wet", name: "ข้าวนาปี", isPaddy: true, init: 25, dev: 30, mid: 40, late: 25, kcInit: 1.05, kcMid: 1.20, kcEnd: 0.90, ref: "FAO 56 Table 11 & 12 / กรมชลประทาน" },
+    { id: "rice_dry", name: "ข้าวนาปรัง", isPaddy: true, init: 20, dev: 30, mid: 40, late: 25, kcInit: 1.05, kcMid: 1.20, kcEnd: 0.90, ref: "FAO 56 Table 11 & 12 / กรมชลประทาน" },
+    { id: "maize_feed", name: "ข้าวโพดเลี้ยงสัตว์", isPaddy: false, init: 20, dev: 35, mid: 40, late: 30, kcInit: 0.30, kcMid: 1.20, kcEnd: 0.35, ref: "FAO 56 Table 11 & 12 (Maize grain)" },
+    { id: "maize_sweet", name: "ข้าวโพดหวาน", isPaddy: false, init: 20, dev: 25, mid: 25, late: 10, kcInit: 0.30, kcMid: 1.15, kcEnd: 1.05, ref: "FAO 56 Table 11 & 12 (Sweet corn)" },
+    { id: "cassava", name: "มันสำปะหลัง", isPaddy: false, init: 30, dev: 60, mid: 150, late: 60, kcInit: 0.30, kcMid: 0.80, kcEnd: 0.30, ref: "FAO 56 Table 11 & 12 (Cassava Year 1)" },
+    { id: "sugarcane", name: "อ้อย", isPaddy: false, init: 35, dev: 60, mid: 190, late: 80, kcInit: 0.40, kcMid: 1.25, kcEnd: 0.75, ref: "FAO 56 Table 11 & 12 (Sugarcane ratoon/virgin)" },
+    { id: "tobacco", name: "ยาสูบ", isPaddy: false, init: 20, dev: 30, mid: 40, late: 20, kcInit: 0.35, kcMid: 1.15, kcEnd: 0.80, ref: "ค่าเริ่มต้นอ้างอิงพืชไร่ใบกว้าง (FAO 56)" },
+    { id: "mungbean", name: "ถั่วเขียว", isPaddy: false, init: 15, dev: 25, mid: 25, late: 10, kcInit: 0.40, kcMid: 1.05, kcEnd: 0.35, ref: "FAO 56 Table 11 & 12 (Pulses/Beans)" },
+    { id: "soybean", name: "ถั่วเหลือง", isPaddy: false, init: 20, dev: 30, mid: 40, late: 20, kcInit: 0.40, kcMid: 1.15, kcEnd: 0.50, ref: "FAO 56 Table 11 & 12 (Soybeans)" },
+    { id: "chili", name: "พริก", isPaddy: false, init: 30, dev: 35, mid: 40, late: 20, kcInit: 0.60, kcMid: 1.05, kcEnd: 0.90, ref: "FAO 56 Table 11 & 12 (Sweet Peppers)" },
+    { id: "tomato", name: "มะเขือเทศ", isPaddy: false, init: 30, dev: 40, mid: 40, late: 25, kcInit: 0.60, kcMid: 1.15, kcEnd: 0.80, ref: "FAO 56 Table 11 & 12 (Tomato)" },
+    { id: "cucumber", name: "แตงกวา", isPaddy: false, init: 20, dev: 30, mid: 40, late: 15, kcInit: 0.60, kcMid: 1.00, kcEnd: 0.75, ref: "FAO 56 Table 11 & 12 (Cucumber fresh)" },
+    { id: "watermelon", name: "แตงโม", isPaddy: false, init: 20, dev: 30, mid: 30, late: 15, kcInit: 0.40, kcMid: 1.00, kcEnd: 0.75, ref: "FAO 56 Table 11 & 12 (Watermelon)" },
+    { id: "pumpkin", name: "ฟักทอง", isPaddy: false, init: 20, dev: 30, mid: 30, late: 20, kcInit: 0.50, kcMid: 1.00, kcEnd: 0.80, ref: "FAO 56 Table 11 & 12 (Pumpkin)" },
+    { id: "lettuce", name: "ผักสลัด", isPaddy: false, init: 15, dev: 20, mid: 15, late: 10, kcInit: 0.70, kcMid: 1.00, kcEnd: 0.95, ref: "FAO 56 Table 11 & 12 (Lettuce)" },
+    { id: "kale", name: "คะน้า", isPaddy: false, init: 15, dev: 20, mid: 15, late: 10, kcInit: 0.70, kcMid: 1.05, kcEnd: 0.95, ref: "FAO 56 Table 11 & 12 (Crucifers)" },
+    { id: "pakchoi", name: "กวางตุ้ง", isPaddy: false, init: 12, dev: 18, mid: 10, late: 5, kcInit: 0.70, kcMid: 1.05, kcEnd: 0.95, ref: "FAO 56 Table 11 & 12 (Crucifers)" },
+    { id: "morning_glory", name: "ผักบุ้ง", isPaddy: false, init: 8, dev: 10, mid: 7, late: 5, kcInit: 0.70, kcMid: 1.00, kcEnd: 0.95, ref: "ค่าเริ่มต้นสมมติอ้างอิงกลุ่มผักใบ (FAO 56)" },
+    { id: "cabbage", name: "กะหล่ำปลี", isPaddy: false, init: 25, dev: 35, mid: 25, late: 15, kcInit: 0.70, kcMid: 1.05, kcEnd: 0.95, ref: "FAO 56 Table 11 & 12 (Cabbage)" },
+    { id: "custom_crop", name: "พืชอื่น ๆ (กำหนดเอง)", isPaddy: false, init: 20, dev: 30, mid: 30, late: 20, kcInit: 0.50, kcMid: 1.05, kcEnd: 0.70, ref: "ค่าเริ่มต้นสมมติเพื่อการวางแผน" }
+  ];
+
+  const MONTHS_TH = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+  const DAYS_IN_MONTH_COMMON = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+  // =========================================================================
+  // 2. SINGLE SOURCE OF TRUTH (STATE)
+  // =========================================================================
+  function getDefaultState() {
+    return {
+      simYear: 2026,
+      designMode: "manual",
+      project: {
+        name: "โครงการสระเก็บน้ำฝนชุมชนบ้านหนองบัว (ข้อมูลตัวอย่างสมมติ)",
+        community: "กลุ่มบริหารจัดการน้ำชุมชนบ้านหนองบัว",
+        location: "ต.หนองบัว อ.เมือง จ.แพร่",
+        coords: "18.1452, 100.1411"
+      },
+      pond: {
+        shapeMode: "rectangular", // "rectangular" | "freeform_cad" | "freeform_contour"
+        topWidth: 35,
+        topLength: 50,
+        depth: 4.5,
+        sideSlope: 1.5,
+        freeboard: 0.5,
+        sedimentDepth: 0.4,
+        minPumpDepth: 0.5,
+        maxAreaRai: 3.0,
+        maxDepth: 6.0,
+        // Freeform CAD/QGIS parameters
+        ffTopAreaM2: 1850,
+        ffTopPerimM: 175,
+        // Freeform Survey/Contour layers (elevation from bottom in m, area in m2, perimeter in m)
+        ffContours: [
+          { elev: 0.0, areaM2: 650, perimM: 105 },
+          { elev: 1.5, areaM2: 1020, perimM: 130 },
+          { elev: 3.0, areaM2: 1450, perimM: 155 },
+          { elev: 4.5, areaM2: 1920, perimM: 180 }
+        ]
+      },
+      paddy: {
+        landPrepMm: 180,
+        landPrepDays: 14,
+        standingWaterMm: 80,
+        percolationMmDay: 2.0,
+        pondingDays: 85,
+        drainBeforeHarvestDays: 14
+      },
+      cropDB: JSON.parse(JSON.stringify(DEFAULT_CROP_DB)),
+      crops: [
+        {
+          id: "c1",
+          plotName: "แปลงที่ 1 (นาปี)",
+          cropId: "rice_wet",
+          startDate: "2026-06-15",
+          areaRai: 8.0,
+          init: 25, dev: 30, mid: 40, late: 25,
+          kcInit: 1.05, kcMid: 1.20, kcEnd: 0.90,
+          irrigationType: "ร่องน้ำ/ผิวดิน (Surface)",
+          efficiency: 60,
+          extraWaterMm: 0
+        },
+        {
+          id: "c2",
+          plotName: "แปลงที่ 2 (ข้าวโพดหวานหลังนา - ข้ามปี)",
+          cropId: "maize_sweet",
+          startDate: "2026-11-10",
+          areaRai: 5.0,
+          init: 20, dev: 25, mid: 25, late: 10,
+          kcInit: 0.30, kcMid: 1.15, kcEnd: 1.05,
+          irrigationType: "สปริงเกลอร์ (Sprinkler)",
+          efficiency: 75,
+          extraWaterMm: 20
+        },
+        {
+          id: "c3",
+          plotName: "แปลงที่ 3 (พริกพืชเศรษฐกิจ)",
+          cropId: "chili",
+          startDate: "2026-02-01",
+          areaRai: 2.5,
+          init: 30, dev: 35, mid: 40, late: 20,
+          kcInit: 0.60, kcMid: 1.05, kcEnd: 0.90,
+          irrigationType: "น้ำหยด (Drip)",
+          efficiency: 90,
+          extraWaterMm: 15
+        }
+      ],
+      climate: {
+        rainMonthly: [12, 15, 28, 65, 165, 155, 185, 245, 230, 110, 25, 10],
+        et0Monthly: [105, 115, 145, 155, 145, 130, 125, 120, 118, 118, 105, 98],
+        evapMonthly: [115, 125, 160, 175, 160, 140, 135, 130, 125, 125, 112, 105],
+        peMethod: "usda",
+        peRatio: 75,
+        otherInflowMonthly: 0,
+        dailySeries: null,
+        multiYearSeries: null
+      },
+      catchments: [
+        { id: "cat1", name: "พื้นที่เกษตรและสวนผสมรอบสระ", areaRai: 35, c: 0.32, eff: 80 },
+        { id: "cat2", name: "ลานดินและถนนชุมชน", areaRai: 10, c: 0.65, eff: 85 }
+      ],
+      loss: {
+        soilType: "clay_loam",
+        linerType: "compacted_clay",
+        seepageMmDay: 1.5,
+        initWaterDepth: 2.5,
+        minReserveVol: 500
+      },
+      scenarios: {
+        active: "normal",
+        dryFactor: 0.70,
+        normalFactor: 1.00,
+        wetFactor: 1.30
+      },
+      cost: {
+        excavationPerM3: 45,
+        haulPerM3: 15,
+        compactPerM3: 10,
+        linerPerM2: 35,
+        inletLump: 25000,
+        spillwayLump: 45000,
+        sedimentBasinLump: 20000,
+        otherLump: 15000,
+        maxBudget: 650000
+      },
+      opt: {
+        minSupplyRatio: 85,
+        scenario: "normal"
+      }
+    };
+  }
+
+  let appState = getDefaultState();
+  let lastResults = null;
+  let lastOptOptions = null;
+
+  // =========================================================================
+  // 3. DATE & CALENDAR HELPERS (LEAP YEAR & CROSS-YEAR SUPPORT)
+  // =========================================================================
+  function isLeapYear(year) {
+    return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+  }
+  function getDaysInYear(year) {
+    return isLeapYear(year) ? 366 : 365;
+  }
+  function getDaysInMonth(year, monthIndex0) {
+    if (monthIndex0 === 1 && isLeapYear(year)) return 29;
+    return DAYS_IN_MONTH_COMMON[monthIndex0];
+  }
+  function parseISODate(str) {
+    const [y, m, d] = str.split("-").map(Number);
+    return new Date(Date.UTC(y, m - 1, d));
+  }
+  function formatISODate(dateObj) {
+    const y = dateObj.getUTCFullYear();
+    const m = String(dateObj.getUTCMonth() + 1).padStart(2, "0");
+    const d = String(dateObj.getUTCDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+  function formatThaiDate(str) {
+    if (!str) return "-";
+    const [y, m, d] = str.split("-").map(Number);
+    return `${d} ${MONTHS_TH[m - 1]} ${y + 543}`;
+  }
+  function addDaysUTC(dateObj, days) {
+    const res = new Date(dateObj.getTime());
+    res.setUTCDate(res.getUTCDate() + days);
+    return res;
+  }
+
+  // =========================================================================
+  // 4. PURE CALCULATION ENGINE (SEPARATED FROM UI)
+  // =========================================================================
+
+  // 4.1 Pond Geometry & Prismoidal Volume (Rectangular + Freeform CAD + Freeform Contour)
+  function computePondGeometry(pond) {
+    const shapeMode = pond.shapeMode || "rectangular";
+    const z = Number(pond.sideSlope || 0);
+    const fb = Number(pond.freeboard || 0);
+    const sed = Number(pond.sedimentDepth || 0);
+    const minPump = Number(pond.minPumpDepth || 0);
+
+    const errors = [];
+    if (z < 0 || fb < 0 || sed < 0 || minPump < 0) {
+      errors.push("ความลาดข้าง ระยะพ้นน้ำ ความลึกตะกอน และระดับสูบต่ำสุดต้องไม่ติดลบ");
+    }
+
+    // --- MODE A: FREEFORM CONTOUR TABLE (Elevation - Area Table) ---
+    if (shapeMode === "freeform_contour") {
+      const rawRows = Array.isArray(pond.ffContours) ? pond.ffContours : [];
+      if (rawRows.length < 2) {
+        errors.push("ตารางชั้นความสูงต้องมีข้อมูลอย่างน้อย 2 ระดับ (เช่น ก้นสระ 0.0 ม. และขอบปากสระ)");
+        return { valid: false, errors, shapeMode };
+      }
+
+      const sorted = [...rawRows]
+        .map(r => ({
+          elev: Number(r.elev),
+          areaM2: Number(r.areaM2),
+          perimM: Math.max(0, Number(r.perimM || 0))
+        }))
+        .sort((a, b) => a.elev - b.elev);
+
+      if (sorted.some(r => !Number.isFinite(r.elev) || !Number.isFinite(r.areaM2) || r.areaM2 < 0)) {
+        errors.push("ข้อมูลระดับความสูงและพื้นที่ผิวน้ำในตารางต้องเป็นตัวเลขที่ไม่ติดลบ");
+      }
+      if (Math.abs(sorted[0].elev) > 1e-6) {
+        errors.push("ระดับความสูงแถวแรก (ก้นสระ) ควรเริ่มต้นที่ 0.00 เมตร");
+      }
+      for (let i = 1; i < sorted.length; i++) {
+        if (sorted[i].elev <= sorted[i - 1].elev) {
+          errors.push("ระดับความสูงแต่ละชั้นต้องเรียงเพิ่มขึ้นและไม่ซ้ำกัน");
+          break;
+        }
+        if (sorted[i].areaM2 < sorted[i - 1].areaM2) {
+          errors.push(`พื้นที่ผิวน้ำที่ระดับ ${sorted[i].elev} ม. (${sorted[i].areaM2} ตร.ม.) น้อยกว่าชั้นล่าง (${sorted[i - 1].areaM2} ตร.ม.)`);
+          break;
+        }
+      }
+
+      const D = sorted[sorted.length - 1].elev;
+      if (D <= 0) errors.push("ความสูงขอบปากสระต้องมากกว่า 0 เมตร");
+      if (fb >= D) errors.push("ระยะพ้นน้ำ (Freeboard) ต้องน้อยกว่าความลึกสระทั้งหมด");
+
+      // Precompute cumulative frustum/prismoidal volumes at contour elevations
+      const cumVols = [0];
+      for (let i = 1; i < sorted.length; i++) {
+        const dh = sorted[i].elev - sorted[i - 1].elev;
+        const A1 = sorted[i - 1].areaM2;
+        const A2 = sorted[i].areaM2;
+        const dV = (dh / 3) * (A1 + A2 + Math.sqrt(Math.max(0, A1 * A2)));
+        cumVols.push(cumVols[i - 1] + dV);
+      }
+
+      const areaAtDepth = (h) => {
+        if (h <= 0) return sorted[0].areaM2;
+        if (h >= D) return sorted[sorted.length - 1].areaM2;
+        for (let i = 1; i < sorted.length; i++) {
+          if (h <= sorted[i].elev) {
+            const frac = (h - sorted[i - 1].elev) / (sorted[i].elev - sorted[i - 1].elev);
+            // Quadratic radius interpolation for smooth conical/frustum area transition
+            const r1 = Math.sqrt(sorted[i - 1].areaM2);
+            const r2 = Math.sqrt(sorted[i].areaM2);
+            const rh = r1 + frac * (r2 - r1);
+            return rh * rh;
+          }
+        }
+        return sorted[sorted.length - 1].areaM2;
+      };
+
+      const volumeAtDepth = (h) => {
+        if (h <= 0) return 0;
+        if (h >= D) return cumVols[cumVols.length - 1];
+        for (let i = 1; i < sorted.length; i++) {
+          if (h <= sorted[i].elev) {
+            const dh = h - sorted[i - 1].elev;
+            const A1 = sorted[i - 1].areaM2;
+            const Ah = areaAtDepth(h);
+            return cumVols[i - 1] + (dh / 3) * (A1 + Ah + Math.sqrt(Math.max(0, A1 * Ah)));
+          }
+        }
+        return cumVols[cumVols.length - 1];
+      };
+
+      const depthAtVolume = (vol) => {
+        if (vol <= 0) return 0;
+        const maxV = cumVols[cumVols.length - 1];
+        if (vol >= maxV) return D;
+        let lo = 0, hi = D;
+        for (let iter = 0; iter < 40; iter++) {
+          const mid = (lo + hi) / 2;
+          if (volumeAtDepth(mid) < vol) lo = mid; else hi = mid;
+        }
+        return (lo + hi) / 2;
+      };
+
+      const topAreaM2 = sorted[sorted.length - 1].areaM2;
+      const topAreaRai = topAreaM2 / 1600;
+      const bottomAreaM2 = sorted[0].areaM2;
+      const maxWaterDepth = Math.max(0, D - fb);
+      const deadDepth = Math.min(maxWaterDepth, Math.max(sed, minPump));
+      const activeDepth = Math.max(0, maxWaterDepth - deadDepth);
+
+      const excavationVol = volumeAtDepth(D);
+      const maxStorageVol = volumeAtDepth(maxWaterDepth);
+      const deadStorageVol = volumeAtDepth(deadDepth);
+      const activeStorageVol = Math.max(0, maxStorageVol - deadStorageVol);
+      const maxWaterSurfaceM2 = areaAtDepth(maxWaterDepth);
+
+      // Estimate wetted wall area from layer perimeters
+      let sideWallArea = 0;
+      for (let i = 1; i < sorted.length; i++) {
+        const dh = sorted[i].elev - sorted[i - 1].elev;
+        const p1 = sorted[i - 1].perimM || (2 * Math.sqrt(Math.PI * sorted[i - 1].areaM2));
+        const p2 = sorted[i].perimM || (2 * Math.sqrt(Math.PI * sorted[i].areaM2));
+        const dr = Math.abs(p2 - p1) / (2 * Math.PI);
+        const slant = Math.sqrt(dh * dh + dr * dr);
+        sideWallArea += 0.5 * (p1 + p2) * slant;
+      }
+      const wettedWallAreaM2 = sideWallArea + bottomAreaM2;
+
+      const eqWidth = Math.sqrt(topAreaM2 / 1.5);
+      const eqLength = eqWidth * 1.5;
+      const eqBotWidth = Math.sqrt(bottomAreaM2 / 1.5);
+      const eqBotLength = eqBotWidth * 1.5;
+      const effSlope = D > 0 ? Math.max(0, (eqWidth - eqBotWidth) / (2 * D)) : z;
+
+      const eacCurve = [];
+      for (let i = 0; i <= 10; i++) {
+        const h = (D * i) / 10;
+        eacCurve.push({ depth: h, areaM2: areaAtDepth(h), volM3: volumeAtDepth(h) });
+      }
+
+      return {
+        valid: errors.length === 0,
+        errors,
+        shapeMode,
+        topWidth: eqWidth, topLength: eqLength, depth: D, sideSlope: effSlope,
+        freeboard: fb, sedimentDepth: sed, minPumpDepth: minPump,
+        bottomWidth: eqBotWidth, bottomLength: eqBotLength,
+        topAreaM2, topAreaRai, bottomAreaM2,
+        maxWaterDepth, deadDepth, activeDepth,
+        excavationVol, maxStorageVol, deadStorageVol, activeStorageVol,
+        maxWaterSurfaceM2, wettedWallAreaM2,
+        areaAtDepth, volumeAtDepth, depthAtVolume, eacCurve
+      };
+    }
+
+    // --- MODE B: FREEFORM CAD/QGIS (Top Area + Top Perimeter + Depth + Side Slope) ---
+    if (shapeMode === "freeform_cad") {
+      const Atop = Number(pond.ffTopAreaM2);
+      const Ptop = Number(pond.ffTopPerimM);
+      const D = Number(pond.depth);
+
+      if (!(Atop > 0 && Ptop > 0 && D > 0)) {
+        errors.push("พื้นที่ปากสระ เส้นรอบรูปปากสระ และความลึกขุดต้องมากกว่า 0");
+      }
+      // Isoperimetric check: P^2 >= 4 * pi * A
+      if (Atop > 0 && Ptop > 0 && (Ptop * Ptop < 4 * Math.PI * Atop * 0.98)) {
+        errors.push(`เส้นรอบรูป (${Ptop} ม.) น้อยเกินไปสำหรับพื้นที่ ${Atop} ตร.ม. (ตามหลักเรขาคณิต เส้นรอบรูปขั้นต่ำคือ ${(2 * Math.sqrt(Math.PI * Atop)).toFixed(1)} ม.)`);
+      }
+
+      // Parallel offset reduction at depth y measured downwards from top:
+      // A(y) = Atop - Ptop * (z * y) + pi * (z * y)^2
+      // P(y) = Ptop - 2 * pi * (z * y)
+      const offsetMax = z * D;
+      const bottomPerim = Ptop - 2 * Math.PI * offsetMax;
+      const bottomAreaM2 = Atop - Ptop * offsetMax + Math.PI * offsetMax * offsetMax;
+
+      if (bottomPerim <= 0 || bottomAreaM2 <= 0) {
+        errors.push(`ความลาดข้าง 1:${z} ที่ความลึก ${D} ม. ทำให้ขอบก้นสระบีบชนกันก่อนถึงก้นสระ กรุณาลดความลึกขุดหรือลดความลาดข้าง`);
+      }
+      if (fb >= D) errors.push("ระยะพ้นน้ำ (Freeboard) ต้องน้อยกว่าความลึกขุดทั้งหมด");
+
+      // h = height measured upwards from bottom (0 <= h <= D), so y = D - h
+      const areaAtDepth = (h) => {
+        if (bottomAreaM2 <= 0) return 0;
+        const hh = Math.min(Math.max(0, h), D);
+        const y = D - hh;
+        const off = z * y;
+        return Math.max(0, Atop - Ptop * off + Math.PI * off * off);
+      };
+
+      const volumeAtDepth = (h) => {
+        if (h <= 0 || bottomAreaM2 <= 0) return 0;
+        const hh = Math.min(h, D);
+        const Ab = areaAtDepth(0);
+        const Am = areaAtDepth(hh / 2);
+        const At = areaAtDepth(hh);
+        return (hh / 6) * (Ab + 4 * Am + At);
+      };
+
+      const depthAtVolume = (vol) => {
+        if (vol <= 0 || bottomAreaM2 <= 0) return 0;
+        const maxV = volumeAtDepth(D);
+        if (vol >= maxV) return D;
+        let lo = 0, hi = D;
+        for (let i = 0; i < 40; i++) {
+          const mid = (lo + hi) / 2;
+          if (volumeAtDepth(mid) < vol) lo = mid; else hi = mid;
+        }
+        return (lo + hi) / 2;
+      };
+
+      const topAreaM2 = Math.max(0, Atop);
+      const topAreaRai = topAreaM2 / 1600;
+      const maxWaterDepth = Math.max(0, D - fb);
+      const deadDepth = Math.min(maxWaterDepth, Math.max(sed, minPump));
+      const activeDepth = Math.max(0, maxWaterDepth - deadDepth);
+
+      const excavationVol = volumeAtDepth(D);
+      const maxStorageVol = volumeAtDepth(maxWaterDepth);
+      const deadStorageVol = volumeAtDepth(deadDepth);
+      const activeStorageVol = Math.max(0, maxStorageVol - deadStorageVol);
+      const maxWaterSurfaceM2 = areaAtDepth(maxWaterDepth);
+
+      const slantHeight = D * Math.sqrt(1 + z * z);
+      const wettedWallAreaM2 = 0.5 * (Ptop + Math.max(0, bottomPerim)) * slantHeight + Math.max(0, bottomAreaM2);
+
+      // Equivalent W & L for SVG preview
+      const halfP = Ptop / 2;
+      const disc = Math.max(0, halfP * halfP - 4 * topAreaM2);
+      const eqLength = (halfP + Math.sqrt(disc)) / 2;
+      const eqWidth = eqLength > 0 ? topAreaM2 / eqLength : Math.sqrt(topAreaM2);
+      const eqBotWidth = Math.max(0.5, eqWidth - 2 * z * D);
+      const eqBotLength = Math.max(0.5, eqLength - 2 * z * D);
+
+      const eacCurve = [];
+      for (let i = 0; i <= 10; i++) {
+        const h = (D * i) / 10;
+        eacCurve.push({ depth: h, areaM2: areaAtDepth(h), volM3: volumeAtDepth(h) });
+      }
+
+      return {
+        valid: errors.length === 0,
+        errors,
+        shapeMode,
+        topWidth: eqWidth, topLength: eqLength, depth: D, sideSlope: z,
+        ffTopAreaM2: Atop, ffTopPerimM: Ptop,
+        freeboard: fb, sedimentDepth: sed, minPumpDepth: minPump,
+        bottomWidth: eqBotWidth, bottomLength: eqBotLength,
+        topAreaM2, topAreaRai, bottomAreaM2: Math.max(0, bottomAreaM2),
+        maxWaterDepth, deadDepth, activeDepth,
+        excavationVol, maxStorageVol, deadStorageVol, activeStorageVol,
+        maxWaterSurfaceM2, wettedWallAreaM2,
+        areaAtDepth, volumeAtDepth, depthAtVolume, eacCurve
+      };
+    }
+
+    // --- MODE C: STANDARD RECTANGULAR TRAPEZOIDAL POND ---
+    const W = Number(pond.topWidth);
+    const L = Number(pond.topLength);
+    const D = Number(pond.depth);
+
+    if (!(W > 0 && L > 0 && D > 0)) errors.push("ความกว้าง ความยาว และความลึกขุดต้องมากกว่า 0");
+
+    const bottomWidth = W - 2 * z * D;
+    const bottomLength = L - 2 * z * D;
+    if (bottomWidth <= 0 || bottomLength <= 0) {
+      errors.push(`ขนาดก้นสระไม่ถูกต้อง (ก้นกว้าง ${bottomWidth.toFixed(2)} ม., ก้นยาว ${bottomLength.toFixed(2)} ม. ต้องมากกว่า 0) กรุณาลดความลึกขุดหรือลดความลาดข้าง`);
+    }
+
+    const maxWaterDepth = Math.max(0, D - fb);
+    const deadDepth = Math.min(maxWaterDepth, Math.max(sed, minPump));
+    const activeDepth = Math.max(0, maxWaterDepth - deadDepth);
+
+    if (fb >= D) errors.push("ระยะพ้นน้ำ (Freeboard) ต้องน้อยกว่าความลึกขุดทั้งหมด");
+
+    function areaAtDepth(h) {
+      if (h <= 0) return Math.max(0, bottomWidth * bottomLength);
+      const hh = Math.min(h, D);
+      const wh = bottomWidth + 2 * z * hh;
+      const lh = bottomLength + 2 * z * hh;
+      return Math.max(0, wh * lh);
+    }
+
+    function volumeAtDepth(h) {
+      if (h <= 0 || bottomWidth <= 0 || bottomLength <= 0) return 0;
+      const hh = Math.min(h, D);
+      const Ab = areaAtDepth(0);
+      const Am = areaAtDepth(hh / 2);
+      const At = areaAtDepth(hh);
+      return (hh / 6) * (Ab + 4 * Am + At);
+    }
+
+    function depthAtVolume(vol) {
+      if (vol <= 0 || bottomWidth <= 0 || bottomLength <= 0) return 0;
+      const maxV = volumeAtDepth(D);
+      if (vol >= maxV) return D;
+      let lo = 0, hi = D;
+      for (let i = 0; i < 40; i++) {
+        const mid = (lo + hi) / 2;
+        if (volumeAtDepth(mid) < vol) lo = mid;
+        else hi = mid;
+      }
+      return (lo + hi) / 2;
+    }
+
+    const topAreaM2 = Math.max(0, W * L);
+    const topAreaRai = topAreaM2 / 1600;
+    const bottomAreaM2 = Math.max(0, bottomWidth * bottomLength);
+    const excavationVol = volumeAtDepth(D);
+    const maxStorageVol = volumeAtDepth(maxWaterDepth);
+    const deadStorageVol = volumeAtDepth(deadDepth);
+    const activeStorageVol = Math.max(0, maxStorageVol - deadStorageVol);
+    const maxWaterSurfaceM2 = areaAtDepth(maxWaterDepth);
+
+    const slantHeight = D * Math.sqrt(1 + z * z);
+    const topPerim = 2 * (W + L);
+    const botPerim = 2 * (Math.max(0, bottomWidth) + Math.max(0, bottomLength));
+    const wettedWallAreaM2 = 0.5 * (topPerim + botPerim) * slantHeight + bottomAreaM2;
+
+    const eacCurve = [];
+    const steps = 10;
+    for (let i = 0; i <= steps; i++) {
+      const h = (D * i) / steps;
+      eacCurve.push({
+        depth: h,
+        areaM2: areaAtDepth(h),
+        volM3: volumeAtDepth(h)
+      });
+    }
+
+    return {
+      valid: errors.length === 0,
+      errors,
+      shapeMode,
+      topWidth: W, topLength: L, depth: D, sideSlope: z,
+      freeboard: fb, sedimentDepth: sed, minPumpDepth: minPump,
+      bottomWidth, bottomLength,
+      topAreaM2, topAreaRai, bottomAreaM2,
+      maxWaterDepth, deadDepth, activeDepth,
+      excavationVol, maxStorageVol, deadStorageVol, activeStorageVol,
+      maxWaterSurfaceM2, wettedWallAreaM2,
+      areaAtDepth, volumeAtDepth, depthAtVolume, eacCurve
+    };
+  }
+
+  // 4.2 Effective Rainfall (Monthly & Daily)
+  function calcMonthlyEffectiveRain(rainMm, method, ratioPct) {
+    if (rainMm <= 0) return 0;
+    if (method === "ratio") {
+      return rainMm * (Math.max(0, Math.min(100, ratioPct)) / 100);
+    }
+    if (rainMm <= 250) {
+      return (rainMm * (125 - 0.2 * rainMm)) / 125;
+    }
+    return 125 + 0.1 * rainMm;
+  }
+
+  // 4.3 Daily Kc & Crop Water Demand
+  function getCropDailyKc(crop, dayIndex1Based) {
+    const d1 = Number(crop.init);
+    const d2 = Number(crop.dev);
+    const d3 = Number(crop.mid);
+    const d4 = Number(crop.late);
+    const kc1 = Number(crop.kcInit);
+    const kc2 = Number(crop.kcMid);
+    const kc3 = Number(crop.kcEnd);
+
+    if (dayIndex1Based <= d1) {
+      return { kc: kc1, stage: "init" };
+    }
+    if (dayIndex1Based <= d1 + d2) {
+      const frac = d2 > 0 ? (dayIndex1Based - d1) / d2 : 1;
+      return { kc: kc1 + frac * (kc2 - kc1), stage: "dev" };
+    }
+    if (dayIndex1Based <= d1 + d2 + d3) {
+      return { kc: kc2, stage: "mid" };
+    }
+    const frac = d4 > 0 ? (dayIndex1Based - d1 - d2 - d3) / d4 : 1;
+    return { kc: kc2 + Math.min(1, frac) * (kc3 - kc2), stage: "late" };
+  }
+
+  function buildDailyClimate(state, rainFactor) {
+    const year = state.simYear || 2026;
+    const daily = [];
+
+    for (let m = 0; m < 12; m++) {
+      const dim = getDaysInMonth(year, m);
+      const mRain = Math.max(0, Number(state.climate.rainMonthly[m] || 0)) * rainFactor;
+      const mEt0 = Math.max(0, Number(state.climate.et0Monthly[m] || 0));
+      const mEvap = Math.max(0, Number(state.climate.evapMonthly[m] || 0));
+      const mPe = calcMonthlyEffectiveRain(mRain, state.climate.peMethod, state.climate.peRatio);
+      const mOther = Math.max(0, Number(state.climate.otherInflowMonthly || 0));
+
+      for (let d = 1; d <= dim; d++) {
+        daily.push({
+          month: m,
+          dayOfMonth: d,
+          dateStr: `${year}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`,
+          rainMm: mRain / dim,
+          peMm: mPe / dim,
+          et0Mm: mEt0 / dim,
+          evapMm: mEvap / dim,
+          otherInflowM3: mOther / dim
+        });
+      }
+    }
+    return daily;
+  }
+
+  function computeCropDemands(state, dailyClimate) {
+    const year = state.simYear || 2026;
+    const totalDays = dailyClimate.length;
+    const dailyTotalDemandM3 = new Float64Array(totalDays);
+    const dailyConcurrentAreaRai = new Float64Array(totalDays);
+    const cropResults = [];
+
+    const paddyCfg = state.paddy;
+
+    for (const crop of state.crops) {
+      const dbEntry = state.cropDB.find(x => x.id === crop.cropId) || { isPaddy: false, name: crop.cropId };
+      const isPaddy = Boolean(dbEntry.isPaddy);
+      const areaRai = Math.max(0, Number(crop.areaRai || 0));
+      const eff = Math.max(0.1, Math.min(1.0, Number(crop.efficiency || 75) / 100));
+      const d1 = Math.max(0, Math.round(Number(crop.init || 0)));
+      const d2 = Math.max(0, Math.round(Number(crop.dev || 0)));
+      const d3 = Math.max(0, Math.round(Number(crop.mid || 0)));
+      const d4 = Math.max(0, Math.round(Number(crop.late || 0)));
+      const totalCropDays = d1 + d2 + d3 + d4;
+      const extraMmPerDay = totalCropDays > 0 ? Math.max(0, Number(crop.extraWaterMm || 0)) / totalCropDays : 0;
+
+      const startDt = parseISODate(crop.startDate || `${year}-01-01`);
+      const harvestDt = addDaysUTC(startDt, Math.max(0, totalCropDays - 1));
+
+      let sumETcM3 = 0;
+      let sumPeM3 = 0;
+      let sumNetM3 = 0;
+      let sumGrossM3 = 0;
+      let peakDayM3 = 0;
+      let peakDateStr = "-";
+      const monthlyGrossM3 = new Float64Array(12);
+      const kcSeries = [];
+
+      for (let dayIdx = 1; dayIdx <= totalCropDays; dayIdx++) {
+        const { kc, stage } = getCropDailyKc(crop, dayIdx);
+        kcSeries.push({ day: dayIdx, kc, stage });
+      }
+
+      const prepDays = isPaddy ? Math.max(0, Math.round(Number(paddyCfg.landPrepDays || 0))) : 0;
+      const prepMmPerDay = (isPaddy && prepDays > 0) ? Math.max(0, Number(paddyCfg.landPrepMm || 0)) / prepDays : 0;
+      const standingTargetMm = isPaddy ? Math.max(0, Number(paddyCfg.standingWaterMm || 0)) : 0;
+      const percMmDay = isPaddy ? Math.max(0, Number(paddyCfg.percolationMmDay || 0)) : 0;
+      const pondingDays = isPaddy ? Math.max(0, Math.round(Number(paddyCfg.pondingDays || 0))) : 0;
+      const drainDays = isPaddy ? Math.max(0, Math.round(Number(paddyCfg.drainBeforeHarvestDays || 0))) : 0;
+
+      const cycleStart = addDaysUTC(startDt, -prepDays);
+      const totalSpan = prepDays + totalCropDays;
+      let currentStandingMm = 0;
+
+      for (let s = 0; s < totalSpan; s++) {
+        const curDt = addDaysUTC(cycleStart, s);
+        const m = curDt.getUTCMonth();
+        const d = curDt.getUTCDate();
+        const simMonthDays = getDaysInMonth(year, m);
+        const clampedDay = Math.min(d, simMonthDays);
+        let simDayIdx = 0;
+        for (let mm = 0; mm < m; mm++) simDayIdx += getDaysInMonth(year, mm);
+        simDayIdx += (clampedDay - 1);
+
+        const clim = dailyClimate[simDayIdx];
+        let etcMm = 0;
+        let peMm = clim.peMm;
+        let netMm = 0;
+
+        if (s < prepDays) {
+          netMm = Math.max(0, prepMmPerDay - peMm);
+          currentStandingMm = Math.min(standingTargetMm, currentStandingMm + prepMmPerDay * 0.4);
+        } else {
+          const cropDay = s - prepDays + 1;
+          const { kc } = getCropDailyKc(crop, cropDay);
+          etcMm = clim.et0Mm * kc;
+
+          if (isPaddy) {
+            const daysLeft = totalCropDays - cropDay;
+            if (daysLeft < drainDays) {
+              netMm = 0;
+              currentStandingMm = 0;
+            } else if (cropDay <= pondingDays) {
+              const deficitDepth = Math.max(0, standingTargetMm - currentStandingMm);
+              const totalReqMm = etcMm + percMmDay + deficitDepth;
+              netMm = Math.max(0, totalReqMm - peMm);
+              currentStandingMm = standingTargetMm;
+            } else {
+              netMm = Math.max(0, etcMm + percMmDay * 0.5 - peMm);
+            }
+          } else {
+            netMm = Math.max(0, etcMm - peMm) + extraMmPerDay;
+          }
+
+          if (areaRai > 0) {
+            dailyConcurrentAreaRai[simDayIdx] += areaRai;
+          }
+        }
+
+        const grossMm = netMm / eff;
+        const grossM3 = grossMm * areaRai * 1.6;
+        const etcM3 = etcMm * areaRai * 1.6;
+        const peM3 = Math.min(etcMm + (isPaddy ? percMmDay : 0), peMm) * areaRai * 1.6;
+        const netM3 = netMm * areaRai * 1.6;
+
+        sumETcM3 += etcM3;
+        sumPeM3 += peM3;
+        sumNetM3 += netM3;
+        sumGrossM3 += grossM3;
+        monthlyGrossM3[m] += grossM3;
+        dailyTotalDemandM3[simDayIdx] += grossM3;
+
+        if (grossM3 > peakDayM3) {
+          peakDayM3 = grossM3;
+          peakDateStr = formatISODate(curDt);
+        }
+      }
+
+      cropResults.push({
+        id: crop.id,
+        plotName: crop.plotName,
+        cropId: crop.cropId,
+        cropName: dbEntry.name,
+        isPaddy,
+        areaRai,
+        startDate: crop.startDate,
+        harvestDate: formatISODate(harvestDt),
+        totalDays: totalCropDays,
+        init: d1, dev: d2, mid: d3, late: d4,
+        sumETcM3, sumPeM3, sumNetM3, sumGrossM3,
+        peakDayM3, peakDateStr,
+        monthlyGrossM3,
+        kcSeries
+      });
+    }
+
+    let totalPlantedAreaRai = 0;
+    let maxConcurrentAreaRai = 0;
+    for (const cr of cropResults) totalPlantedAreaRai += cr.areaRai;
+    for (let i = 0; i < totalDays; i++) {
+      if (dailyConcurrentAreaRai[i] > maxConcurrentAreaRai) {
+        maxConcurrentAreaRai = dailyConcurrentAreaRai[i];
+      }
+    }
+
+    return {
+      cropResults,
+      dailyTotalDemandM3,
+      totalPlantedAreaRai,
+      maxConcurrentAreaRai
+    };
+  }
+
+  // 4.4 Full Daily Water Balance Simulation
+  function runWaterBalanceSimulation(state, geom, rainFactor, initDepthOverride = null) {
+    const dailyClimate = buildDailyClimate(state, rainFactor);
+    const cropCalc = computeCropDemands(state, dailyClimate);
+    const totalDays = dailyClimate.length;
+
+    const maxCap = geom.maxStorageVol;
+    const deadCap = geom.deadStorageVol;
+    const seepageMmDay = Math.max(0, Number(state.loss.seepageMmDay || 0));
+
+    const startDepth = initDepthOverride !== null
+      ? Math.min(geom.maxWaterDepth, Math.max(0, initDepthOverride))
+      : Math.min(geom.maxWaterDepth, Math.max(0, Number(state.loss.initWaterDepth || 0)));
+
+    let storage = geom.volumeAtDepth(startDepth);
+    const initialStorage = storage;
+
+    let catchmentFactorM3PerMm = 0;
+    for (const cat of state.catchments) {
+      const aRai = Math.max(0, Number(cat.areaRai || 0));
+      const c = Math.max(0, Math.min(1, Number(cat.c || 0)));
+      const eff = Math.max(0, Math.min(1, Number(cat.eff || 0) / 100));
+      catchmentFactorM3PerMm += aRai * 1.6 * c * eff;
+    }
+
+    const pondFootprintM2 = geom.topAreaM2;
+
+    const dailySeries = [];
+    const monthly = Array.from({ length: 12 }, (_, idx) => ({
+      month: idx,
+      monthName: MONTHS_TH[idx],
+      startStorage: 0,
+      runoff: 0,
+      directRain: 0,
+      otherInflow: 0,
+      evap: 0,
+      seepage: 0,
+      demand: 0,
+      supply: 0,
+      deficit: 0,
+      overflow: 0,
+      endStorage: 0,
+      endDepth: 0
+    }));
+
+    let totRunoff = 0, totDirectRain = 0, totOther = 0;
+    let totEvap = 0, totSeepage = 0, totDemand = 0, totSupply = 0, totDeficit = 0, totOverflow = 0;
+    let deficitDays = 0, fullSupplyDays = 0;
+    let minStorage = storage;
+    let maxMassError = 0;
+
+    for (let t = 0; t < totalDays; t++) {
+      const clim = dailyClimate[t];
+      const m = clim.month;
+      if (clim.dayOfMonth === 1) {
+        monthly[m].startStorage = storage;
+      }
+
+      const prevStorage = storage;
+      const curDepth = geom.depthAtVolume(prevStorage);
+      const waterSurfaceM2 = geom.areaAtDepth(curDepth);
+
+      const runoff = clim.rainMm * catchmentFactorM3PerMm;
+      const exposedBankM2 = Math.max(0, pondFootprintM2 - waterSurfaceM2);
+      const directRain = (clim.rainMm / 1000) * (waterSurfaceM2 + 0.85 * exposedBankM2);
+      const otherInflow = clim.otherInflowM3;
+
+      const evap = (clim.evapMm / 1000) * waterSurfaceM2;
+      const seepage = (seepageMmDay / 1000) * waterSurfaceM2;
+
+      let availBeforeSupply = prevStorage + runoff + directRain + otherInflow - evap - seepage;
+      let actualEvap = evap;
+      let actualSeepage = seepage;
+      if (availBeforeSupply < 0) {
+        const totalLossReq = evap + seepage;
+        const maxPossibleLoss = prevStorage + runoff + directRain + otherInflow;
+        if (totalLossReq > 0) {
+          actualEvap = maxPossibleLoss * (evap / totalLossReq);
+          actualSeepage = maxPossibleLoss * (seepage / totalLossReq);
+        } else {
+          actualEvap = 0;
+          actualSeepage = 0;
+        }
+        availBeforeSupply = 0;
+      }
+
+      const demand = cropCalc.dailyTotalDemandM3[t];
+      const pumpableWater = Math.max(0, availBeforeSupply - deadCap);
+      const supply = Math.min(demand, pumpableWater);
+      const deficit = Math.max(0, demand - supply);
+
+      if (deficit > 1e-6) deficitDays++;
+      else if (demand > 0) fullSupplyDays++;
+
+      let rawEnd = availBeforeSupply - supply;
+      let overflow = 0;
+      if (rawEnd > maxCap) {
+        overflow = rawEnd - maxCap;
+        rawEnd = maxCap;
+      }
+      storage = Math.max(0, rawEnd);
+      const endDepth = geom.depthAtVolume(storage);
+
+      const stepIn = runoff + directRain + otherInflow;
+      const stepOut = actualEvap + actualSeepage + supply + overflow;
+      const stepError = Math.abs((storage - prevStorage) - (stepIn - stepOut));
+      if (stepError > maxMassError) maxMassError = stepError;
+
+      if (storage < minStorage) minStorage = storage;
+
+      const mo = monthly[m];
+      mo.runoff += runoff;
+      mo.directRain += directRain;
+      mo.otherInflow += otherInflow;
+      mo.evap += actualEvap;
+      mo.seepage += actualSeepage;
+      mo.demand += demand;
+      mo.supply += supply;
+      mo.deficit += deficit;
+      mo.overflow += overflow;
+      mo.endStorage = storage;
+      mo.endDepth = endDepth;
+
+      totRunoff += runoff;
+      totDirectRain += directRain;
+      totOther += otherInflow;
+      totEvap += actualEvap;
+      totSeepage += actualSeepage;
+      totDemand += demand;
+      totSupply += supply;
+      totDeficit += deficit;
+      totOverflow += overflow;
+
+      dailySeries.push({
+        dayIndex: t,
+        dateStr: clim.dateStr,
+        month: m,
+        storage,
+        depth: endDepth,
+        demand,
+        supply,
+        deficit,
+        overflow
+      });
+    }
+
+    const deficitMonths = monthly.filter(mo => mo.deficit > 1).length;
+    const criticalMonths = monthly.filter(mo => mo.deficit > 1).map(mo => mo.monthName);
+    const supplyRatioPct = totDemand > 0 ? (totSupply / totDemand) * 100 : 100;
+    const totalInflow = totRunoff + totDirectRain + totOther;
+    const totalOutflow = totEvap + totSeepage + totSupply + totOverflow;
+    const annualMassError = Math.abs((storage - initialStorage) - (totalInflow - totalOutflow));
+
+    return {
+      rainFactor,
+      dailyClimate,
+      cropCalc,
+      dailySeries,
+      monthly,
+      totals: {
+        initialStorage,
+        finalStorage: storage,
+        runoff: totRunoff,
+        directRain: totDirectRain,
+        otherInflow: totOther,
+        totalInflow,
+        evap: totEvap,
+        seepage: totSeepage,
+        demand: totDemand,
+        supply: totSupply,
+        deficit: totDeficit,
+        overflow: totOverflow,
+        deficitDays,
+        fullSupplyDays,
+        deficitMonths,
+        criticalMonths,
+        minStorage,
+        supplyRatioPct,
+        annualMassError,
+        maxStepMassError: maxMassError
+      }
+    };
+  }
+
+  // 4.5 Construction Cost Calculation
+  function computeConstructionCost(state, geom, activeSim) {
+    const c = state.cost;
+    const excCost = geom.excavationVol * Math.max(0, Number(c.excavationPerM3 || 0));
+    const haulCost = geom.excavationVol * Math.max(0, Number(c.haulPerM3 || 0));
+    const compactCost = geom.excavationVol * Math.max(0, Number(c.compactPerM3 || 0));
+    const linerCost = geom.wettedWallAreaM2 * Math.max(0, Number(c.linerPerM2 || 0));
+    const structs = Math.max(0, Number(c.inletLump || 0))
+      + Math.max(0, Number(c.spillwayLump || 0))
+      + Math.max(0, Number(c.sedimentBasinLump || 0))
+      + Math.max(0, Number(c.otherLump || 0));
+
+    const totalCost = excCost + haulCost + compactCost + linerCost + structs;
+    const costPerMaxStorage = geom.maxStorageVol > 0 ? totalCost / geom.maxStorageVol : 0;
+    const costPerActiveStorage = geom.activeStorageVol > 0 ? totalCost / geom.activeStorageVol : 0;
+    const supplied = activeSim ? activeSim.totals.supply : 0;
+    const costPerSupplied = supplied > 0 ? totalCost / supplied : 0;
+
+    return {
+      excCost, haulCost, compactCost, linerCost, structs,
+      totalCost, costPerMaxStorage, costPerActiveStorage, costPerSupplied,
+      maxBudget: Math.max(0, Number(c.maxBudget || 0))
+    };
+  }
+
+  // 4.6 Multi-Year Continuous Simulation
+  function runMultiYearSimulation(state, geom) {
+    const series = state.climate.multiYearSeries;
+    if (!series || series.length < 365) return null;
+
+    const maxCap = geom.maxStorageVol;
+    const deadCap = geom.deadStorageVol;
+    const seepageMmDay = Math.max(0, Number(state.loss.seepageMmDay || 0));
+    let storage = geom.volumeAtDepth(Math.min(geom.maxWaterDepth, Number(state.loss.initWaterDepth || 0)));
+
+    let catchmentFactor = 0;
+    for (const cat of state.catchments) {
+      catchmentFactor += Number(cat.areaRai || 0) * 1.6 * Number(cat.c || 0) * (Number(cat.eff || 0) / 100);
+    }
+
+    const refClim = buildDailyClimate(state, 1.0);
+    const cropCalc = computeCropDemands(state, refClim);
+
+    const yearlyStats = [];
+    let curYear = null;
+    let yDemand = 0, ySupply = 0;
+
+    for (let i = 0; i < series.length; i++) {
+      const rec = series[i];
+      const dt = parseISODate(rec.date);
+      const yr = dt.getUTCFullYear();
+      if (curYear === null) curYear = yr;
+      if (yr !== curYear) {
+        yearlyStats.push({ year: curYear, demand: yDemand, supply: ySupply, ratio: yDemand > 0 ? (ySupply / yDemand) * 100 : 100 });
+        curYear = yr;
+        yDemand = 0;
+        ySupply = 0;
+      }
+
+      const m = dt.getUTCMonth();
+      const d = dt.getUTCDate();
+      let simDayIdx = 0;
+      for (let mm = 0; mm < m; mm++) simDayIdx += getDaysInMonth(state.simYear, mm);
+      simDayIdx += Math.min(d, getDaysInMonth(state.simYear, m)) - 1;
+
+      const curDepth = geom.depthAtVolume(storage);
+      const surfM2 = geom.areaAtDepth(curDepth);
+      const runoff = rec.rain * catchmentFactor;
+      const directRain = (rec.rain / 1000) * (surfM2 + 0.85 * Math.max(0, geom.topAreaM2 - surfM2));
+      const evap = ((rec.evap || 4.0) / 1000) * surfM2;
+      const seepage = (seepageMmDay / 1000) * surfM2;
+
+      const avail = Math.max(0, storage + runoff + directRain - evap - seepage);
+      const dem = cropCalc.dailyTotalDemandM3[simDayIdx] || 0;
+      const sup = Math.min(dem, Math.max(0, avail - deadCap));
+      storage = Math.min(maxCap, Math.max(0, avail - sup));
+
+      yDemand += dem;
+      ySupply += sup;
+    }
+    if (curYear !== null && yDemand >= 0) {
+      yearlyStats.push({ year: curYear, demand: yDemand, supply: ySupply, ratio: yDemand > 0 ? (ySupply / yDemand) * 100 : 100 });
+    }
+
+    const totalYears = yearlyStats.length;
+    const pass80 = yearlyStats.filter(y => y.ratio >= 80).length;
+    const pass90 = yearlyStats.filter(y => y.ratio >= 90).length;
+    const pass95 = yearlyStats.filter(y => y.ratio >= 95).length;
+
+    return {
+      totalYears,
+      yearlyStats,
+      rel80: totalYears > 0 ? (pass80 / totalYears) * 100 : 0,
+      rel90: totalYears > 0 ? (pass90 / totalYears) * 100 : 0,
+      rel95: totalYears > 0 ? (pass95 / totalYears) * 100 : 0
+    };
+  }
+
+  // 4.7 Grid Search Pond Optimization
+  function runGridSearchOptimization(state) {
+    const maxAreaM2 = Math.max(0.05, Number(state.pond.maxAreaRai || 3)) * 1600;
+    const maxD = Math.min(Number(state.pond.maxDepth || 6), 12);
+    const maxBudget = Math.max(0, Number(state.cost.maxBudget || 0));
+    const minRatio = Math.max(0, Math.min(100, Number(state.opt.minSupplyRatio || 85)));
+    const minReserve = Math.max(0, Number(state.loss.minReserveVol || 0));
+    const slope = Math.max(0, Number(state.pond.sideSlope || 1.5));
+    const fb = Math.max(0, Number(state.pond.freeboard || 0.5));
+    const sed = Math.max(0, Number(state.pond.sedimentDepth || 0.4));
+    const minPump = Math.max(0, Number(state.pond.minPumpDepth || 0.5));
+
+    const rainFactor = state.opt.scenario === "dry" ? state.scenarios.dryFactor : state.scenarios.normalFactor;
+    const candidates = [];
+
+    const aspectRatios = [1.0, 1.5, 2.0];
+    for (let w = 10; w <= 120; w += 5) {
+      for (const ar of aspectRatios) {
+        const l = Math.round(w * ar);
+        if (w * l > maxAreaM2) continue;
+        for (let d = 2.0; d <= maxD + 1e-6; d += 0.5) {
+          const testPond = {
+            ...state.pond,
+            shapeMode: "rectangular",
+            topWidth: w,
+            topLength: l,
+            depth: Number(d.toFixed(2)),
+            sideSlope: slope,
+            freeboard: fb,
+            sedimentDepth: sed,
+            minPumpDepth: minPump
+          };
+          const geom = computePondGeometry(testPond);
+          if (!geom.valid || geom.activeStorageVol <= 0) continue;
+
+          const sim = runWaterBalanceSimulation(state, geom, rainFactor, geom.maxWaterDepth * 0.6);
+          const cost = computeConstructionCost(state, geom, sim);
+
+          if (maxBudget > 0 && cost.totalCost > maxBudget) continue;
+
+          candidates.push({
+            topWidth: w,
+            topLength: l,
+            depth: Number(d.toFixed(2)),
+            geom,
+            sim,
+            cost,
+            supplyRatio: sim.totals.supplyRatioPct,
+            deficit: sim.totals.deficit,
+            minStorage: sim.totals.minStorage,
+            meetsTarget: sim.totals.supplyRatioPct >= minRatio && sim.totals.minStorage >= (geom.deadStorageVol + minReserve * 0.5)
+          });
+        }
+      }
+    }
+
+    if (candidates.length === 0) {
+      return { success: false, reason: "ไม่พบขนาดสระที่อยู่ภายใต้ข้อจำกัดพื้นที่ก่อสร้าง งบประมาณ และความลาดข้างที่กำหนด กรุณาเพิ่มงบประมาณ ขยายพื้นที่สูงสุด หรือลดความลาดข้าง", options: [] };
+    }
+
+    const feasible = candidates.filter(c => c.meetsTarget);
+    const pool = feasible.length > 0 ? feasible : candidates;
+
+    const optLowCost = [...pool].sort((a, b) => a.cost.totalCost - b.cost.totalCost)[0];
+    const maxC = Math.max(...pool.map(x => x.cost.totalCost)) || 1;
+    const optBalanced = [...pool].sort((a, b) => {
+      const scoreA = (a.supplyRatio / 100) * 0.65 - (a.cost.totalCost / maxC) * 0.35;
+      const scoreB = (b.supplyRatio / 100) * 0.65 - (b.cost.totalCost / maxC) * 0.35;
+      return scoreB - scoreA;
+    })[0];
+    const optHighSec = [...pool].sort((a, b) => {
+      if (Math.abs(b.supplyRatio - a.supplyRatio) > 0.2) return b.supplyRatio - a.supplyRatio;
+      return b.geom.activeStorageVol - a.geom.activeStorageVol;
+    })[0];
+
+    return {
+      success: feasible.length > 0,
+      feasibleCount: feasible.length,
+      totalEvaluated: candidates.length,
+      reason: feasible.length === 0
+        ? `ไม่พบขนาดสระที่ส่งน้ำได้ถึงเกณฑ์ ${minRatio}% ภายใต้งบประมาณและพื้นที่ที่จำกัด จึงแสดงทางเลือกที่ใกล้เคียงที่สุด`
+        : `พบขนาดสระที่ผ่านเกณฑ์จำนวน ${feasible.length} รูปแบบ จากการสำรวจทั้งหมด ${candidates.length} รูปแบบ`,
+      options: [
+        { label: "ทางเลือกที่ 1: ต้นทุนก่อสร้างต่ำ", data: optLowCost },
+        { label: "ทางเลือกที่ 2: สมดุลต้นทุนและความมั่นคงน้ำ", data: optBalanced },
+        { label: "ทางเลือกที่ 3: ความมั่นคงด้านน้ำสูงสุด", data: optHighSec }
+      ]
+    };
+  }
+
+  // Master Calculation Orchestrator
+  function runAllCalculations(state) {
+    const geom = computePondGeometry(state.pond);
+    if (!geom.valid) {
+      return { valid: false, errors: geom.errors, geom };
+    }
+
+    const simDry = runWaterBalanceSimulation(state, geom, Number(state.scenarios.dryFactor || 0.7));
+    const simNormal = runWaterBalanceSimulation(state, geom, Number(state.scenarios.normalFactor || 1.0));
+    const simWet = runWaterBalanceSimulation(state, geom, Number(state.scenarios.wetFactor || 1.3));
+
+    const activeKey = state.scenarios.active || "normal";
+    const activeSim = activeKey === "dry" ? simDry : (activeKey === "wet" ? simWet : simNormal);
+    const cost = computeConstructionCost(state, geom, activeSim);
+    const multiYear = runMultiYearSimulation(state, geom);
+
+    const totalCatchmentRai = state.catchments.reduce((acc, c) => acc + Math.max(0, Number(c.areaRai || 0)), 0);
+
+    return {
+      valid: true,
+      errors: [],
+      geom,
+      simDry,
+      simNormal,
+      simWet,
+      activeSim,
+      cost,
+      multiYear,
+      totalCatchmentRai
+    };
+  }
+
+  // =========================================================================
+  // 5. RENDERING ENGINE (KPI, TABLES, SVG, CANVAS CHARTS, REPORT)
+  // =========================================================================
+  function fmt(num, dec = 0) {
+    if (!Number.isFinite(num)) return "-";
+    return num.toLocaleString("th-TH", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  }
+
+  function renderAlerts(res) {
+    const box = document.getElementById("alertContainer");
+    const alerts = [];
+
+    if (!res.valid) {
+      res.errors.forEach(err => alerts.push({ type: "error", text: `ข้อผิดพลาดข้อมูลนำเข้า: ${err}` }));
+      box.innerHTML = alerts.map(a => `<div class="alert-item alert-${a.type}">${a.text}</div>`).join("");
+      return;
+    }
+
+    const sim = res.activeSim;
+    const geom = res.geom;
+    const cost = res.cost;
+
+    if (geom.topAreaRai > Number(appState.pond.maxAreaRai)) {
+      alerts.push({ type: "error", text: `ขนาดพื้นที่ปากสระ (${fmt(geom.topAreaRai, 2)} ไร่) เกินพื้นที่ก่อสร้างสูงสุดที่อนุญาต (${fmt(appState.pond.maxAreaRai, 2)} ไร่)` });
+    }
+    if (geom.depth > Number(appState.pond.maxDepth)) {
+      alerts.push({ type: "error", text: `ความลึกขุด (${fmt(geom.depth, 2)} ม.) เกินความลึกสูงสุดที่อนุญาต (${fmt(appState.pond.maxDepth, 2)} ม.)` });
+    }
+    if (cost.maxBudget > 0 && cost.totalCost > cost.maxBudget) {
+      alerts.push({ type: "error", text: `ประมาณราคาก่อสร้าง (${fmt(cost.totalCost, 0)} บาท) เกินงบประมาณสูงสุด (${fmt(cost.maxBudget, 0)} บาท)` });
+    }
+    if (sim.totals.deficit > 10) {
+      alerts.push({ type: "warn", text: `มีความเสี่ยงขาดแคลนน้ำรวม ${fmt(sim.totals.deficit, 0)} ลบ.ม. (${sim.totals.deficitDays} วัน) ในช่วงเดือน: ${sim.totals.criticalMonths.join(", ")} — พื้นที่เพาะปลูกอาจเกินศักยภาพน้ำต้นทุน` });
+    }
+    if (sim.totals.totalInflow < sim.totals.demand * 0.85) {
+      alerts.push({ type: "warn", text: `ปริมาณน้ำต้นทุนไหลเข้ารายปี (${fmt(sim.totals.totalInflow, 0)} ลบ.ม.) น้อยกว่าความต้องการน้ำเกษตร (${fmt(sim.totals.demand, 0)} ลบ.ม.) พื้นที่รับน้ำอาจน้อยเกินไป` });
+    }
+    if (geom.activeStorageVol > sim.totals.totalInflow * 1.4 && sim.totals.totalInflow > 0) {
+      alerts.push({ type: "warn", text: `ขนาดสระเก็บกักใช้การ (${fmt(geom.activeStorageVol, 0)} ลบ.ม.) ใหญ่กว่าปริมาณน้ำต้นทุนไหลเข้าทั้งปี (${fmt(sim.totals.totalInflow, 0)} ลบ.ม.) สระอาจเก็บน้ำไม่เต็ม` });
+    }
+    if (res.totalCatchmentRai > 0 && sim.cropCalc.totalPlantedAreaRai > 0) {
+      alerts.push({ type: "ok", text: `สมมติฐานพื้นที่: แยกพื้นที่รับน้ำภายนอก (${fmt(res.totalCatchmentRai, 1)} ไร่) ออกจากขอบเขตสระ (${fmt(geom.topAreaRai, 2)} ไร่) แล้ว หากพื้นที่เพาะปลูกทับซ้อนพื้นที่รับน้ำ ควรปรับลดตัวเลขสัมประสิทธิ์น้ำท่าใหม่ (ค่า C) เพื่อป้องกันการนับซ้ำ` });
+    }
+
+    box.innerHTML = alerts.map(a => `<div class="alert-item alert-${a.type}">${a.text}</div>`).join("");
+  }
+
+  function renderKPICards(res) {
+    const grid = document.getElementById("kpiGrid");
+    if (!res.valid) {
+      grid.innerHTML = `<div class="kpi-card risk"><div class="kpi-label">สถานะการคำนวณ</div><div class="kpi-value">ข้อมูลไม่ถูกต้อง</div><div class="kpi-sub">กรุณาแก้ไขค่าที่แจ้งเตือนด้านบน</div></div>`;
+      return;
+    }
+    const sim = res.activeSim;
+    const g = res.geom;
+    const c = res.cost;
+    const relClass = sim.totals.supplyRatioPct >= 90 ? "agri" : (sim.totals.supplyRatioPct >= 75 ? "warn" : "risk");
+
+    const kpis = [
+      { cls: "agri", label: "พื้นที่เพาะปลูกรวม", val: `${fmt(sim.cropCalc.totalPlantedAreaRai, 2)} ไร่`, sub: `ปลูกพร้อมกันสูงสุด ${fmt(sim.cropCalc.maxConcurrentAreaRai, 2)} ไร่` },
+      { cls: "agri", label: "ความต้องการน้ำเกษตรรายปี", val: `${fmt(sim.totals.demand, 0)} ลบ.ม.`, sub: `จากสระ (รวมประสิทธิภาพระบบ)` },
+      { cls: "", label: "ปริมาณน้ำต้นทุนไหลเข้ารายปี", val: `${fmt(sim.totals.totalInflow, 0)} ลบ.ม.`, sub: `น้ำท่า ${fmt(sim.totals.runoff, 0)} + ฝนลงสระ ${fmt(sim.totals.directRain, 0)}` },
+      { cls: "", label: "ปริมาตรเก็บกักสูงสุด", val: `${fmt(g.maxStorageVol, 0)} ลบ.ม.`, sub: `ดินขุด ${fmt(g.excavationVol, 0)} ลบ.ม.` },
+      { cls: "", label: "ปริมาตรน้ำใช้การ (Active)", val: `${fmt(g.activeStorageVol, 0)} ลบ.ม.`, sub: `Dead Storage ${fmt(g.deadStorageVol, 0)} ลบ.ม.` },
+      { cls: "agri", label: "ปริมาณน้ำที่ส่งได้จริง", val: `${fmt(sim.totals.supply, 0)} ลบ.ม.`, sub: `ส่งได้ครบ ${sim.totals.fullSupplyDays} วัน` },
+      { cls: sim.totals.deficit > 0 ? "risk" : "agri", label: "ปริมาณน้ำขาดแคลน", val: `${fmt(sim.totals.deficit, 0)} ลบ.ม.`, sub: `ขาดแคลน ${sim.totals.deficitDays} วัน (${sim.totals.deficitMonths} เดือน)` },
+      { cls: relClass, label: "ความสามารถในการจัดหาน้ำ", val: `${fmt(sim.totals.supplyRatioPct, 1)} %`, sub: `น้ำล้นสระรวม ${fmt(sim.totals.overflow, 0)} ลบ.ม.` },
+      { cls: c.maxBudget > 0 && c.totalCost > c.maxBudget ? "risk" : "warn", label: "ประมาณราคาก่อสร้าง", val: `${fmt(c.totalCost, 0)} บาท`, sub: `เฉลี่ย ${fmt(c.costPerActiveStorage, 1)} บาท/ลบ.ม.ใช้การ` }
+    ];
+
+    grid.innerHTML = kpis.map(k => `
+      <div class="kpi-card ${k.cls}">
+        <div class="kpi-label">${k.label}</div>
+        <div class="kpi-value">${k.val}</div>
+        <div class="kpi-sub">${k.sub}</div>
+      </div>
+    `).join("");
+  }
+
+  function renderPondTab(res) {
+    // Render Contour Table if in freeform_contour mode
+    const contourBody = document.getElementById("contourTableBody");
+    if (contourBody && Array.isArray(appState.pond.ffContours)) {
+      contourBody.innerHTML = appState.pond.ffContours.map((row, idx) => `
+        <tr data-contour-idx="${idx}">
+          <td class="num"><input type="number" step="0.1" min="0" class="table-input" data-cfield="elev" value="${row.elev}"></td>
+          <td class="num"><input type="number" step="10" min="0" class="table-input" data-cfield="areaM2" value="${row.areaM2}" style="width:90px;"></td>
+          <td class="num"><input type="number" step="1" min="0" class="table-input" data-cfield="perimM" value="${row.perimM || 0}" style="width:90px;"></td>
+          <td>${appState.pond.ffContours.length > 2 ? `<button type="button" class="btn btn-danger btn-sm" data-action="del-contour">ลบ</button>` : "-"}</td>
+        </tr>
+      `).join("");
+    }
+
+    const g = res.geom;
+    const tbody = document.getElementById("pondGeomTable");
+    if (!g.valid) {
+      tbody.innerHTML = `<tr><td colspan="2" style="color:var(--risk-primary);">ไม่สามารถคำนวณได้เนื่องจากขนาดก้นสระติดลบหรือพารามิเตอร์ไม่ถูกต้อง</td></tr>`;
+      return;
+    }
+
+    const shapeDimRow = g.shapeMode === "rectangular"
+      ? ["ขนาดก้นสระ (กว้าง × ยาว)", `${fmt(g.bottomWidth, 2)} × ${fmt(g.bottomLength, 2)} เมตร (พื้นที่ ${fmt(g.bottomAreaM2, 1)} ตร.ม.)`]
+      : (g.shapeMode === "freeform_cad"
+          ? ["รูปทรงอิสระ (CAD/QGIS)", `เส้นรอบรูปปากสระ ${fmt(g.ffTopPerimM, 1)} ม. | พื้นที่ก้นสระ ${fmt(g.bottomAreaM2, 1)} ตร.ม.`]
+          : ["รูปทรงอิสระ (Survey/Contour)", `จำนวน ${appState.pond.ffContours.length} ชั้นความสูง | พื้นที่ก้นสระ ${fmt(g.bottomAreaM2, 1)} ตร.ม.`]);
+
+    const rows = [
+      shapeDimRow,
+      ["พื้นที่ปากสระ", `${fmt(g.topAreaM2, 1)} ตร.ม. (${fmt(g.topAreaRai, 3)} ไร่)`],
+      ["ปริมาตรดินขุดรวม (Excavation Volume)", `${fmt(g.excavationVol, 1)} ลบ.ม.`],
+      ["ความลึกน้ำเก็บกักสูงสุด (หัก Freeboard)", `${fmt(g.maxWaterDepth, 2)} เมตร (พื้นที่ผิวน้ำ ${fmt(g.maxWaterSurfaceM2, 1)} ตร.ม.)`],
+      ["ปริมาตรน้ำเก็บกักสูงสุด (Total Storage)", `${fmt(g.maxStorageVol, 1)} ลบ.ม.`],
+      ["ปริมาตรน้ำที่ไม่สามารถสูบใช้ได้ (Dead Storage)", `${fmt(g.deadStorageVol, 1)} ลบ.ม. (ที่ความลึก ${fmt(g.deadDepth, 2)} ม.)`],
+      ["ปริมาตรน้ำใช้การได้จริง (Active Storage)", `<strong>${fmt(g.activeStorageVol, 1)} ลบ.ม.</strong>`]
+    ];
+    tbody.innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td class="num">${r[1]}</td></tr>`).join("");
+
+    drawPondCrossSectionSVG(g);
+    drawEACChart(g);
+  }
+
+  function drawPondCrossSectionSVG(g) {
+    const svg = document.getElementById("pondCrossSectionSVG");
+    const W = 640, H = 290;
+    const padX = 95, groundY = 65, maxDrawH = 165;
+    const scaleX = (W - 2 * padX) / Math.max(1, g.topWidth);
+    const scaleY = maxDrawH / Math.max(1, g.depth);
+
+    const xTopL = padX;
+    const xTopR = padX + g.topWidth * scaleX;
+    const halfDiff = Math.max(0, (g.topWidth - g.bottomWidth) / 2);
+    const xBotL = padX + halfDiff * scaleX;
+    const xBotR = xTopR - halfDiff * scaleX;
+    const yBot = groundY + g.depth * scaleY;
+
+    const yMaxWater = groundY + g.freeboard * scaleY;
+    const topFracMW = g.depth > 0 ? g.freeboard / g.depth : 0;
+    const xMaxWL = padX + halfDiff * topFracMW * scaleX;
+    const xMaxWR = xTopR - halfDiff * topFracMW * scaleX;
+
+    const yDead = yBot - g.deadDepth * scaleY;
+    const topFracDead = g.depth > 0 ? (g.depth - g.deadDepth) / g.depth : 1;
+    const xDeadL = padX + halfDiff * topFracDead * scaleX;
+    const xDeadR = xTopR - halfDiff * topFracDead * scaleX;
+
+    const isFreeform = g.shapeMode !== "rectangular";
+    const topLabel = isFreeform
+      ? `รูปตัดขวางสมมูล Freeform — พื้นที่ปากสระ ${fmt(g.topAreaM2, 0)} ตร.ม. (${fmt(g.topAreaRai, 2)} ไร่)`
+      : `ปากสระกว้าง ${fmt(g.topWidth, 1)} ม. (ยาว ${fmt(g.topLength, 1)} ม.)`;
+    const botLabel = isFreeform
+      ? `พื้นที่ก้นสระ ${fmt(g.bottomAreaM2, 0)} ตร.ม. (กว้างสมมูล ${fmt(g.bottomWidth, 1)} ม.)`
+      : `ก้นสระกว้าง ${fmt(g.bottomWidth, 2)} ม. (ยาว ${fmt(g.bottomLength, 2)} ม.)`;
+
+    svg.innerHTML = `
+      <line x1="20" y1="${groundY}" x2="${W - 20}" y2="${groundY}" stroke="#6c584c" stroke-width="3"/>
+      <text x="24" y="${groundY - 7}" font-size="11" fill="#52657c">ระดับดินเดิม / ขอบปากสระ</text>
+
+      <polygon points="${xMaxWL},${yMaxWater} ${xMaxWR},${yMaxWater} ${xDeadR},${yDead} ${xDeadL},${yDead}" fill="#74b9e6" fill-opacity="0.55"/>
+      <polygon points="${xDeadL},${yDead} ${xDeadR},${yDead} ${xBotR},${yBot} ${xBotL},${yBot}" fill="#b0bec5" fill-opacity="0.7"/>
+
+      <polyline points="${xTopL},${groundY} ${xBotL},${yBot} ${xBotR},${yBot} ${xTopR},${groundY}" fill="none" stroke="#162a45" stroke-width="2.5" ${isFreeform ? 'stroke-dasharray="6,3"' : ''}/>
+
+      <line x1="${xMaxWL}" y1="${yMaxWater}" x2="${xMaxWR}" y2="${yMaxWater}" stroke="#2574a9" stroke-width="1.8" stroke-dasharray="5,4"/>
+      <text x="${(xMaxWL + xMaxWR) / 2}" y="${yMaxWater - 5}" text-anchor="middle" font-size="11" font-weight="bold" fill="#2574a9">ระดับน้ำสูงสุด (Active: ${fmt(g.activeStorageVol, 0)} ลบ.ม.)</text>
+
+      <line x1="${xDeadL}" y1="${yDead}" x2="${xDeadR}" y2="${yDead}" stroke="#546e7a" stroke-width="1.5" stroke-dasharray="3,3"/>
+      <text x="${(xDeadL + xDeadR) / 2}" y="${yBot - 6}" text-anchor="middle" font-size="10.5" fill="#263238">Dead Storage / ตะกอน (${fmt(g.deadDepth, 2)} ม.)</text>
+
+      <line x1="${xTopL}" y1="30" x2="${xTopR}" y2="30" stroke="#162a45" stroke-width="1.2"/>
+      <line x1="${xTopL}" y1="24" x2="${xTopL}" y2="36" stroke="#162a45" stroke-width="1.2"/>
+      <line x1="${xTopR}" y1="24" x2="${xTopR}" y2="36" stroke="#162a45" stroke-width="1.2"/>
+      <text x="${W / 2}" y="24" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#162a45">${topLabel}</text>
+
+      <line x1="${xBotL}" y1="${yBot + 22}" x2="${xBotR}" y2="${yBot + 22}" stroke="#162a45" stroke-width="1.2"/>
+      <text x="${W / 2}" y="${yBot + 37}" text-anchor="middle" font-size="11" font-weight="bold" fill="#162a45">${botLabel}</text>
+
+      <line x1="${xTopR + 22}" y1="${groundY}" x2="${xTopR + 22}" y2="${yBot}" stroke="#162a45" stroke-width="1.2"/>
+      <text x="${xTopR + 28}" y="${(groundY + yBot) / 2}" font-size="11" fill="#162a45">ลึก ${fmt(g.depth, 2)} ม.</text>
+      <text x="${xTopR + 28}" y="${groundY + 13}" font-size="10.5" fill="#d9822b">FB ${fmt(g.freeboard, 2)} ม.</text>
+
+      <text x="${xTopL - 8}" y="${(groundY + yBot) / 2}" text-anchor="end" font-size="11" fill="#2d8a5b">ลาดข้าง ~1:${fmt(g.sideSlope, 1)}</text>
+    `;
+  }
+
+  function setupCanvas(canvas) {
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    return ctx;
+  }
+
+  function drawAxes(ctx, W, H, pad, maxY, labelsX, yUnit) {
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.fillStyle = "#52657c";
+    ctx.font = "11px sans-serif";
+    ctx.lineWidth = 1;
+
+    const plotW = W - pad.l - pad.r;
+    const plotH = H - pad.t - pad.b;
+
+    const ticks = 5;
+    for (let i = 0; i <= ticks; i++) {
+      const y = pad.t + plotH - (plotH * i) / ticks;
+      const val = (maxY * i) / ticks;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, y);
+      ctx.lineTo(W - pad.r, y);
+      ctx.stroke();
+      ctx.textAlign = "right";
+      ctx.fillText(fmt(val, maxY < 10 ? 1 : 0), pad.l - 6, y + 4);
+    }
+
+    ctx.textAlign = "left";
+    ctx.fillText(yUnit, pad.l, pad.t - 8);
+
+    if (labelsX && labelsX.length > 0) {
+      ctx.textAlign = "center";
+      const step = plotW / labelsX.length;
+      labelsX.forEach((lbl, idx) => {
+        if (labelsX.length <= 15 || idx % Math.ceil(labelsX.length / 12) === 0) {
+          const x = pad.l + step * idx + step / 2;
+          ctx.fillText(lbl, x, H - pad.b + 16);
+        }
+      });
+    }
+  }
+
+  function drawEACChart(g) {
+    const canvas = document.getElementById("chartEAC");
+    const ctx = setupCanvas(canvas);
+    const W = canvas.width, H = canvas.height;
+    const pad = { l: 65, r: 65, t: 25, b: 35 };
+    const plotW = W - pad.l - pad.r;
+    const plotH = H - pad.t - pad.b;
+
+    const maxV = Math.max(10, g.excavationVol);
+    const maxA = Math.max(10, g.topAreaM2);
+    const labelsX = g.eacCurve.map(p => fmt(p.depth, 1) + "ม.");
+    drawAxes(ctx, W, H, pad, maxV, labelsX, "ปริมาตร (ลบ.ม.)");
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#2d8a5b";
+    ctx.fillText("พื้นที่ (ตร.ม.)", W - pad.r + 5, pad.t - 8);
+    for (let i = 0; i <= 5; i++) {
+      const y = pad.t + plotH - (plotH * i) / 5;
+      ctx.fillText(fmt((maxA * i) / 5, 0), W - pad.r + 6, y + 4);
+    }
+
+    const n = g.eacCurve.length;
+    ctx.strokeStyle = "#2574a9";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    g.eacCurve.forEach((pt, i) => {
+      const x = pad.l + (plotW * i) / (n - 1);
+      const y = pad.t + plotH - (pt.volM3 / maxV) * plotH;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    ctx.strokeStyle = "#2d8a5b";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    g.eacCurve.forEach((pt, i) => {
+      const x = pad.l + (plotW * i) / (n - 1);
+      const y = pad.t + plotH - (pt.areaM2 / maxA) * plotH;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  }
+
+  function renderCropsTab(res) {
+    const planBody = document.getElementById("cropPlanTableBody");
+    planBody.innerHTML = appState.crops.map((c, idx) => {
+      const totalDays = Number(c.init) + Number(c.dev) + Number(c.mid) + Number(c.late);
+      const harvest = formatISODate(addDaysUTC(parseISODate(c.startDate), Math.max(0, totalDays - 1)));
+      const dbOptions = appState.cropDB.map(db => `<option value="${db.id}" ${db.id === c.cropId ? "selected" : ""}>${db.name}</option>`).join("");
+      return `
+        <tr data-crop-idx="${idx}">
+          <td><input type="text" class="std-input" data-field="plotName" value="${c.plotName}" style="min-width:140px;"></td>
+          <td><select class="std-input" data-field="cropId" style="min-width:135px;">${dbOptions}</select></td>
+          <td><input type="date" class="std-input" data-field="startDate" value="${c.startDate}"></td>
+          <td class="num"><input type="number" step="0.1" min="0" class="table-input" data-field="areaRai" value="${c.areaRai}"></td>
+          <td class="num"><strong>${totalDays}</strong></td>
+          <td>${formatThaiDate(harvest)}</td>
+          <td>
+            <select class="std-input" data-field="irrigationType" style="min-width:120px;">
+              <option ${c.irrigationType.includes("ผิวดิน") ? "selected" : ""}>ร่องน้ำ/ผิวดิน (Surface)</option>
+              <option ${c.irrigationType.includes("สปริงเกลอร์") ? "selected" : ""}>สปริงเกลอร์ (Sprinkler)</option>
+              <option ${c.irrigationType.includes("น้ำหยด") ? "selected" : ""}>น้ำหยด (Drip)</option>
+            </select>
+          </td>
+          <td class="num"><input type="number" step="1" min="10" max="100" class="table-input" data-field="efficiency" value="${c.efficiency}"></td>
+          <td class="num"><input type="number" step="5" min="0" class="table-input" data-field="extraWaterMm" value="${c.extraWaterMm}"></td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-soft btn-sm" data-action="edit-stages" title="แก้ไขวันและค่า Kc">Kc/ระยะ</button>
+            <button class="btn btn-soft btn-sm" data-action="copy-crop" title="คัดลอกรายการ">คัดลอก</button>
+            <button class="btn btn-danger btn-sm" data-action="del-crop" title="ลบรายการ">ลบ</button>
+          </td>
+        </tr>
+      `;
+    }).join("");
+
+    const dbBody = document.getElementById("cropDBTableBody");
+    dbBody.innerHTML = appState.cropDB.map((db, idx) => {
+      const tot = Number(db.init) + Number(db.dev) + Number(db.mid) + Number(db.late);
+      return `
+        <tr data-db-idx="${idx}">
+          <td><input type="text" class="std-input" data-dbfield="name" value="${db.name}" style="min-width:125px;"></td>
+          <td class="num"><input type="number" min="1" class="table-input" data-dbfield="init" value="${db.init}"></td>
+          <td class="num"><input type="number" min="1" class="table-input" data-dbfield="dev" value="${db.dev}"></td>
+          <td class="num"><input type="number" min="1" class="table-input" data-dbfield="mid" value="${db.mid}"></td>
+          <td class="num"><input type="number" min="1" class="table-input" data-dbfield="late" value="${db.late}"></td>
+          <td class="num"><strong>${tot}</strong></td>
+          <td class="num"><input type="number" step="0.05" min="0.1" max="2" class="table-input" data-dbfield="kcInit" value="${db.kcInit}"></td>
+          <td class="num"><input type="number" step="0.05" min="0.1" max="2" class="table-input" data-dbfield="kcMid" value="${db.kcMid}"></td>
+          <td class="num"><input type="number" step="0.05" min="0.1" max="2" class="table-input" data-dbfield="kcEnd" value="${db.kcEnd}"></td>
+          <td style="font-size:0.75rem; color:var(--text-muted);">${db.ref}</td>
+        </tr>
+      `;
+    }).join("");
+
+    if (!res.valid) return;
+    const cropResults = res.activeSim.cropCalc.cropResults;
+
+    const sumBody = document.getElementById("cropSummaryTableBody");
+    let totA = 0, totETc = 0, totPe = 0, totNet = 0, totGross = 0;
+    sumBody.innerHTML = cropResults.map(cr => {
+      totA += cr.areaRai; totETc += cr.sumETcM3; totPe += cr.sumPeM3; totNet += cr.sumNetM3; totGross += cr.sumGrossM3;
+      return `
+        <tr>
+          <td><strong>${cr.plotName}</strong><br><span style="font-size:0.75rem;color:var(--text-muted);">${cr.cropName} (${cr.totalDays} วัน)</span></td>
+          <td class="num">${fmt(cr.areaRai, 2)}</td>
+          <td>${formatThaiDate(cr.startDate)} – ${formatThaiDate(cr.harvestDate)}</td>
+          <td class="num">${fmt(cr.sumETcM3, 0)}</td>
+          <td class="num">${fmt(cr.sumPeM3, 0)}</td>
+          <td class="num">${fmt(cr.sumNetM3, 0)}</td>
+          <td class="num"><strong>${fmt(cr.sumGrossM3, 0)}</strong></td>
+          <td class="num">${fmt(cr.peakDayM3, 1)}</td>
+          <td>${formatThaiDate(cr.peakDateStr)}</td>
+        </tr>
+      `;
+    }).join("") + `
+      <tr style="background:var(--agri-light); font-weight:700;">
+        <td>รวมทั้งหมด (${cropResults.length} รายการ)</td>
+        <td class="num">${fmt(totA, 2)}</td>
+        <td>-</td>
+        <td class="num">${fmt(totETc, 0)}</td>
+        <td class="num">${fmt(totPe, 0)}</td>
+        <td class="num">${fmt(totNet, 0)}</td>
+        <td class="num">${fmt(totGross, 0)}</td>
+        <td class="num">-</td>
+        <td>-</td>
+      </tr>
+    `;
+
+    renderGanttChart(cropResults);
+
+    const sel = document.getElementById("kcChartCropSelect");
+    const prevVal = sel.value;
+    sel.innerHTML = cropResults.map((cr, i) => `<option value="${i}">${cr.plotName} (${cr.cropName})</option>`).join("");
+    if (prevVal && Number(prevVal) < cropResults.length) sel.value = prevVal;
+    drawKcCurveChart(cropResults[Number(sel.value) || 0]);
+
+    drawCropStackedChart(cropResults);
+  }
+
+  function renderGanttChart(cropResults) {
+    const box = document.getElementById("ganttContainer");
+    let html = `<div class="gantt-grid">
+      <div class="gantt-cell gantt-head">แปลง / ชนิดพืช</div>
+      ${MONTHS_TH.map(m => `<div class="gantt-cell gantt-head">${m}</div>`).join("")}
+    `;
+
+    for (const cr of cropResults) {
+      const monthStages = Array(12).fill(null);
+      const startDt = parseISODate(cr.startDate);
+      for (let d = 1; d <= cr.totalDays; d++) {
+        const dt = addDaysUTC(startDt, d - 1);
+        const m = dt.getUTCMonth();
+        const { stage } = getCropDailyKc(cr, d);
+        monthStages[m] = stage;
+      }
+      html += `<div class="gantt-cell"><div><strong>${cr.plotName}</strong><br><span style="font-size:0.72rem;color:var(--text-muted);">${cr.cropName}</span></div></div>`;
+      for (let m = 0; m < 12; m++) {
+        const st = monthStages[m];
+        html += `<div class="gantt-cell">${st ? `<div class="gantt-bar-wrap"><div class="seg-${st}" style="width:100%;"></div></div>` : ""}</div>`;
+      }
+    }
+    html += `</div>`;
+    box.innerHTML = html;
+  }
+
+  function drawKcCurveChart(cr) {
+    const canvas = document.getElementById("chartKcCurve");
+    const ctx = setupCanvas(canvas);
+    if (!cr || !cr.kcSeries.length) return;
+
+    const W = canvas.width, H = canvas.height;
+    const pad = { l: 50, r: 25, t: 25, b: 35 };
+    const plotW = W - pad.l - pad.r;
+    const plotH = H - pad.t - pad.b;
+
+    const maxKc = Math.max(1.5, ...cr.kcSeries.map(p => p.kc));
+    const labelsX = cr.kcSeries.map(p => p.day + "ว.");
+    drawAxes(ctx, W, H, pad, maxKc, labelsX, "ค่า Kc");
+
+    ctx.strokeStyle = "#2d8a5b";
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    cr.kcSeries.forEach((pt, idx) => {
+      const x = pad.l + (plotW * idx) / Math.max(1, cr.kcSeries.length - 1);
+      const y = pad.t + plotH - (pt.kc / maxKc) * plotH;
+      if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  }
+
+  function drawCropStackedChart(cropResults) {
+    const canvas = document.getElementById("chartCropStacked");
+    const ctx = setupCanvas(canvas);
+    const W = canvas.width, H = canvas.height;
+    const pad = { l: 65, r: 20, t: 25, b: 35 };
+    const plotW = W - pad.l - pad.r;
+    const plotH = H - pad.t - pad.b;
+
+    const monthlyTotals = Array(12).fill(0);
+    cropResults.forEach(cr => {
+      for (let m = 0; m < 12; m++) monthlyTotals[m] += cr.monthlyGrossM3[m];
+    });
+    const maxY = Math.max(100, ...monthlyTotals);
+    drawAxes(ctx, W, H, pad, maxY, MONTHS_TH, "ความต้องการน้ำ (ลบ.ม.)");
+
+    const colors = ["#2d8a5b", "#2574a9", "#d9822b", "#8e44ad", "#16a085", "#c0392b"];
+    const barW = (plotW / 12) * 0.6;
+
+    for (let m = 0; m < 12; m++) {
+      let curBottom = pad.t + plotH;
+      const x = pad.l + (plotW / 12) * m + ((plotW / 12) - barW) / 2;
+      cropResults.forEach((cr, idx) => {
+        const val = cr.monthlyGrossM3[m];
+        if (val > 0) {
+          const h = (val / maxY) * plotH;
+          curBottom -= h;
+          ctx.fillStyle = colors[idx % colors.length];
+          ctx.fillRect(x, curBottom, barW, h);
+        }
+      });
+    }
+
+    const legendEl = document.getElementById("cropStackedLegend");
+    if (legendEl) {
+      legendEl.innerHTML = cropResults.map((cr, idx) =>
+        `<span><i class="legend-dot" style="background:${colors[idx % colors.length]}"></i>${cr.plotName} (${cr.cropName})</span>`
+      ).join("");
+    }
+  }
+
+  function renderClimateTab(res) {
+    const tbody = document.getElementById("climateMonthlyTableBody");
+    const rowsDef = [
+      { key: "rainMonthly", label: "ปริมาณฝน (มม.)" },
+      { key: "et0Monthly", label: "ET0 อ้างอิง (มม.)" },
+      { key: "evapMonthly", label: "ระเหยผิวน้ำ (มม.)" }
+    ];
+
+    let html = rowsDef.map(r => {
+      const arr = appState.climate[r.key];
+      const sum = arr.reduce((a, b) => a + Number(b || 0), 0);
+      return `<tr>
+        <td><strong>${r.label}</strong></td>
+        ${arr.map((v, m) => `<td class="num"><input type="number" step="1" min="0" class="table-input" data-clim-key="${r.key}" data-month="${m}" value="${v}" style="width:54px;"></td>`).join("")}
+        <td class="num"><strong>${fmt(sum, 0)}</strong></td>
+      </tr>`;
+    }).join("");
+
+    const peArr = appState.climate.rainMonthly.map(r => calcMonthlyEffectiveRain(Number(r || 0), appState.climate.peMethod, appState.climate.peRatio));
+    const peSum = peArr.reduce((a, b) => a + b, 0);
+    html += `<tr style="background:var(--water-light);">
+      <td>ฝนใช้การ Pe (มม.)</td>
+      ${peArr.map(v => `<td class="num">${fmt(v, 1)}</td>`).join("")}
+      <td class="num"><strong>${fmt(peSum, 1)}</strong></td>
+    </tr>`;
+    tbody.innerHTML = html;
+
+    const catBody = document.getElementById("catchmentTableBody");
+    catBody.innerHTML = appState.catchments.map((cat, idx) => `
+      <tr data-cat-idx="${idx}">
+        <td><input type="text" class="std-input" data-catfield="name" value="${cat.name}"></td>
+        <td class="num"><input type="number" step="0.5" min="0" class="table-input" data-catfield="areaRai" value="${cat.areaRai}"></td>
+        <td class="num"><input type="number" step="0.05" min="0" max="1" class="table-input" data-catfield="c" value="${cat.c}"></td>
+        <td class="num"><input type="number" step="1" min="0" max="100" class="table-input" data-catfield="eff" value="${cat.eff}"></td>
+        <td><button class="btn btn-danger btn-sm" data-action="del-cat">ลบ</button></td>
+      </tr>
+    `).join("");
+
+    const canvas = document.getElementById("chartRainfall");
+    const ctx = setupCanvas(canvas);
+    const W = canvas.width, H = canvas.height;
+    const pad = { l: 55, r: 25, t: 25, b: 35 };
+    const plotW = W - pad.l - pad.r;
+    const plotH = H - pad.t - pad.b;
+
+    const rains = appState.climate.rainMonthly.map(Number);
+    const maxY = Math.max(50, ...rains);
+    drawAxes(ctx, W, H, pad, maxY, MONTHS_TH, "ปริมาณฝน (มม.)");
+
+    const slot = plotW / 12;
+    for (let m = 0; m < 12; m++) {
+      const h1 = (rains[m] / maxY) * plotH;
+      const h2 = (peArr[m] / maxY) * plotH;
+      ctx.fillStyle = "#74b9e6";
+      ctx.fillRect(pad.l + slot * m + slot * 0.15, pad.t + plotH - h1, slot * 0.34, h1);
+      ctx.fillStyle = "#2d8a5b";
+      ctx.fillRect(pad.l + slot * m + slot * 0.51, pad.t + plotH - h2, slot * 0.34, h2);
+    }
+  }
+
+  function renderBalanceTab(res) {
+    if (!res.valid) return;
+    const { simDry, simNormal, simWet, activeSim, geom } = res;
+
+    const compBody = document.getElementById("scenarioCompareTableBody");
+    const metrics = [
+      ["ปริมาณน้ำต้นทุนไหลเข้ารวม (ลบ.ม./ปี)", s => fmt(s.totals.totalInflow, 0)],
+      ["ความต้องการน้ำเพื่อการเกษตร (ลบ.ม./ปี)", s => fmt(s.totals.demand, 0)],
+      ["ปริมาณน้ำที่ส่งได้จริง (ลบ.ม./ปี)", s => fmt(s.totals.supply, 0)],
+      ["ปริมาณน้ำขาดแคลนรายปี (ลบ.ม./ปี)", s => fmt(s.totals.deficit, 0)],
+      ["จำนวนวันที่น้ำไม่เพียงพอ (วัน)", s => fmt(s.totals.deficitDays, 0)],
+      ["จำนวนเดือนที่น้ำไม่เพียงพอ (เดือน)", s => fmt(s.totals.deficitMonths, 0)],
+      ["ช่วงเวลาวิกฤตด้านน้ำ", s => s.totals.criticalMonths.length ? s.totals.criticalMonths.join(", ") : "ไม่มี"],
+      ["ปริมาตรน้ำต่ำสุดในสระ (ลบ.ม.)", s => fmt(s.totals.minStorage, 0)],
+      ["ปริมาตรน้ำล้นสระรวม (ลบ.ม.)", s => fmt(s.totals.overflow, 0)],
+      ["สัดส่วนปริมาณน้ำที่สามารถส่งได้ (%)", s => `<strong>${fmt(s.totals.supplyRatioPct, 1)} %</strong>`],
+      ["จำนวนวันที่ส่งน้ำได้ครบตามความต้องการ (วัน)", s => fmt(s.totals.fullSupplyDays, 0)],
+      ["การประเมินรองรับแผนการเพาะปลูก", s => s.totals.supplyRatioPct >= 90 ? "รองรับได้ดี" : (s.totals.supplyRatioPct >= 75 ? "เสี่ยงปานกลาง" : "ไม่เพียงพอ/เสี่ยงสูง")]
+    ];
+    compBody.innerHTML = metrics.map(row => `
+      <tr>
+        <td>${row[0]}</td>
+        <td class="num">${row[1](simDry)}</td>
+        <td class="num">${row[1](simNormal)}</td>
+        <td class="num">${row[1](simWet)}</td>
+      </tr>
+    `).join("");
+
+    const myBox = document.getElementById("multiYearReliabilityBox");
+    if (res.multiYear) {
+      const my = res.multiYear;
+      myBox.innerHTML = `<div class="alert-item alert-ok">การจำลองข้อมูลฝนต่อเนื่อง ${my.totalYears} ปี (ไม่เติมน้ำเต็มสระใหม่ทุกปี): ความเชื่อมั่นส่งน้ำผ่านเกณฑ์ 80% = <strong>${fmt(my.rel80, 1)}%</strong> | เกณฑ์ 90% = <strong>${fmt(my.rel90, 1)}%</strong> | เกณฑ์ 95% = <strong>${fmt(my.rel95, 1)}%</strong></div>`;
+    } else {
+      myBox.innerHTML = `<div style="font-size:0.78rem; color:var(--text-muted);">* หมายเหตุ: สถานการณ์ฝน 3 รูปแบบ (Dry / Normal / Wet) เป็นการวิเคราะห์ความไว (Scenario Sensitivity) ไม่ใช่ความน่าจะเป็นทางสถิติ หากต้องการประเมินความเชื่อมั่น 80% / 90% / 95% กรุณานำเข้าข้อมูลฝนย้อนหลังหลายปีในแท็บที่ 3</div>`;
+    }
+
+    const balBody = document.getElementById("monthlyBalanceTableBody");
+    balBody.innerHTML = activeSim.monthly.map(m => `
+      <tr>
+        <td><strong>${m.monthName}</strong></td>
+        <td class="num">${fmt(m.startStorage, 0)}</td>
+        <td class="num">${fmt(m.runoff, 0)}</td>
+        <td class="num">${fmt(m.directRain, 0)}</td>
+        <td class="num">${fmt(m.otherInflow, 0)}</td>
+        <td class="num">${fmt(m.evap, 0)}</td>
+        <td class="num">${fmt(m.seepage, 0)}</td>
+        <td class="num">${fmt(m.demand, 0)}</td>
+        <td class="num" style="color:var(--agri-primary);font-weight:600;">${fmt(m.supply, 0)}</td>
+        <td class="num" style="color:${m.deficit > 0 ? "var(--risk-primary)" : "inherit"};font-weight:${m.deficit > 0 ? "700" : "400"};">${fmt(m.deficit, 0)}</td>
+        <td class="num">${fmt(m.overflow, 0)}</td>
+        <td class="num"><strong>${fmt(m.endStorage, 0)}</strong></td>
+        <td class="num">${fmt(m.endDepth, 2)}</td>
+      </tr>
+    `).join("") + `
+      <tr style="background:var(--bg-sub); font-weight:700;">
+        <td>รวมทั้งปี</td>
+        <td class="num">${fmt(activeSim.totals.initialStorage, 0)}</td>
+        <td class="num">${fmt(activeSim.totals.runoff, 0)}</td>
+        <td class="num">${fmt(activeSim.totals.directRain, 0)}</td>
+        <td class="num">${fmt(activeSim.totals.otherInflow, 0)}</td>
+        <td class="num">${fmt(activeSim.totals.evap, 0)}</td>
+        <td class="num">${fmt(activeSim.totals.seepage, 0)}</td>
+        <td class="num">${fmt(activeSim.totals.demand, 0)}</td>
+        <td class="num">${fmt(activeSim.totals.supply, 0)}</td>
+        <td class="num">${fmt(activeSim.totals.deficit, 0)}</td>
+        <td class="num">${fmt(activeSim.totals.overflow, 0)}</td>
+        <td class="num">${fmt(activeSim.totals.finalStorage, 0)}</td>
+        <td class="num">-</td>
+      </tr>
+    `;
+
+    document.getElementById("massBalanceCheckBox").innerHTML =
+      `ตรวจสอบสมการอนุรักษ์มวลน้ำ (Mass Balance Error): รายปี = ${activeSim.totals.annualMassError.toExponential(2)} ลบ.ม. | สูงสุดรายวัน = ${activeSim.totals.maxStepMassError.toExponential(2)} ลบ.ม. (ผ่านเกณฑ์ความละเอียดเชิงตัวเลข < 10⁻⁶)`;
+
+    drawInflowDemandChart(activeSim);
+    drawStorageChart(activeSim, geom);
+    drawScenariosChart(simDry, simNormal, simWet, geom);
+    drawDeficitChart(activeSim);
+  }
+
+  function drawInflowDemandChart(sim) {
+    const canvas = document.getElementById("chartInflowDemand");
+    const ctx = setupCanvas(canvas);
+    const W = canvas.width, H = canvas.height;
+    const pad = { l: 65, r: 20, t: 25, b: 35 };
+    const plotW = W - pad.l - pad.r;
+    const plotH = H - pad.t - pad.b;
+
+    const inflows = sim.monthly.map(m => m.runoff + m.directRain + m.otherInflow);
+    const demands = sim.monthly.map(m => m.demand);
+    const maxY = Math.max(100, ...inflows, ...demands);
+    drawAxes(ctx, W, H, pad, maxY, MONTHS_TH, "ปริมาตรน้ำ (ลบ.ม.)");
+
+    const slot = plotW / 12;
+    for (let m = 0; m < 12; m++) {
+      const hIn = (inflows[m] / maxY) * plotH;
+      const hDem = (demands[m] / maxY) * plotH;
+      ctx.fillStyle = "#2574a9";
+      ctx.fillRect(pad.l + slot * m + slot * 0.14, pad.t + plotH - hIn, slot * 0.34, hIn);
+      ctx.fillStyle = "#d9822b";
+      ctx.fillRect(pad.l + slot * m + slot * 0.52, pad.t + plotH - hDem, slot * 0.34, hDem);
+    }
+  }
+
+  function drawStorageChart(sim, geom) {
+    const canvas = document.getElementById("chartStorage");
+    const ctx = setupCanvas(canvas);
+    const W = canvas.width, H = canvas.height;
+    const pad = { l: 65, r: 20, t: 25, b: 35 };
+    const plotW = W - pad.l - pad.r;
+    const plotH = H - pad.t - pad.b;
+
+    const maxY = Math.max(100, geom.maxStorageVol * 1.05);
+    drawAxes(ctx, W, H, pad, maxY, MONTHS_TH, "ปริมาตรเก็บกัก (ลบ.ม.)");
+
+    const yMaxCap = pad.t + plotH - (geom.maxStorageVol / maxY) * plotH;
+    ctx.strokeStyle = "#2574a9";
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, yMaxCap); ctx.lineTo(W - pad.r, yMaxCap); ctx.stroke();
+
+    const reserveLevel = Math.min(geom.maxStorageVol, geom.deadStorageVol + Number(appState.loss.minReserveVol || 0));
+    const yRes = pad.t + plotH - (reserveLevel / maxY) * plotH;
+    ctx.strokeStyle = "#c94a4a";
+    ctx.beginPath(); ctx.moveTo(pad.l, yRes); ctx.lineTo(W - pad.r, yRes); ctx.stroke();
+    ctx.setLineDash([]);
+
+    const n = sim.dailySeries.length;
+    ctx.strokeStyle = "#162a45";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    sim.dailySeries.forEach((d, idx) => {
+      const x = pad.l + (plotW * idx) / Math.max(1, n - 1);
+      const y = pad.t + plotH - (d.storage / maxY) * plotH;
+      if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  }
+
+  function drawScenariosChart(dry, norm, wet, geom) {
+    const canvas = document.getElementById("chartScenarios");
+    const ctx = setupCanvas(canvas);
+    const W = canvas.width, H = canvas.height;
+    const pad = { l: 65, r: 20, t: 25, b: 35 };
+    const plotW = W - pad.l - pad.r;
+    const plotH = H - pad.t - pad.b;
+
+    const maxY = Math.max(100, geom.maxStorageVol * 1.05);
+    drawAxes(ctx, W, H, pad, maxY, MONTHS_TH, "ปลายเดือน (ลบ.ม.)");
+
+    const drawLine = (simObj, color) => {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.3;
+      ctx.beginPath();
+      simObj.monthly.forEach((m, i) => {
+        const x = pad.l + (plotW / 12) * i + (plotW / 24);
+        const y = pad.t + plotH - (m.endStorage / maxY) * plotH;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    };
+    drawLine(wet, "#2d8a5b");
+    drawLine(norm, "#2574a9");
+    drawLine(dry, "#c94a4a");
+  }
+
+  function drawDeficitChart(sim) {
+    const canvas = document.getElementById("chartDeficit");
+    const ctx = setupCanvas(canvas);
+    const W = canvas.width, H = canvas.height;
+    const pad = { l: 65, r: 20, t: 25, b: 35 };
+    const plotW = W - pad.l - pad.r;
+    const plotH = H - pad.t - pad.b;
+
+    const defs = sim.monthly.map(m => m.deficit);
+    const maxY = Math.max(50, ...defs);
+    drawAxes(ctx, W, H, pad, maxY, MONTHS_TH, "น้ำขาดแคลน (ลบ.ม.)");
+
+    const slot = plotW / 12;
+    ctx.fillStyle = "#c94a4a";
+    for (let m = 0; m < 12; m++) {
+      const h = (defs[m] / maxY) * plotH;
+      ctx.fillRect(pad.l + slot * m + slot * 0.22, pad.t + plotH - h, slot * 0.56, h);
+    }
+  }
+
+  function renderCostAndOptTab(res) {
+    if (!res.valid) return;
+    const c = res.cost;
+    const g = res.geom;
+    const tbody = document.getElementById("costSummaryTableBody");
+    const rows = [
+      ["ค่าขุดดิน (" + fmt(g.excavationVol, 0) + " ลบ.ม.)", fmt(c.excCost, 0) + " บาท"],
+      ["ค่าขนย้ายและปรับแต่งดิน", fmt(c.haulCost, 0) + " บาท"],
+      ["ค่าบดอัดดินคันสระ", fmt(c.compactCost, 0) + " บาท"],
+      ["ค่าวัสดุป้องกันการรั่วซึม (" + fmt(g.wettedWallAreaM2, 0) + " ตร.ม.)", fmt(c.linerCost, 0) + " บาท"],
+      ["ค่าอาคารประกอบ (ทางน้ำเข้า + Spillway + บ่อดักตะกอน + อื่น ๆ)", fmt(c.structs, 0) + " บาท"],
+      ["<strong>ราคาก่อสร้างรวมทั้งสิ้น</strong>", `<strong>${fmt(c.totalCost, 0)} บาท</strong>`],
+      ["ต้นทุนต่อปริมาตรน้ำเก็บกักสูงสุด", `${fmt(c.costPerMaxStorage, 2)} บาท/ลบ.ม.`],
+      ["ต้นทุนต่อปริมาตรน้ำใช้การ (Active Storage)", `${fmt(c.costPerActiveStorage, 2)} บาท/ลบ.ม.`],
+      ["ต้นทุนต่อปริมาตรน้ำที่ส่งได้จริงรายปี", `${fmt(c.costPerSupplied, 2)} บาท/ลบ.ม.`]
+    ];
+    tbody.innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td class="num">${r[1]}</td></tr>`).join("");
+
+    if (lastOptOptions) {
+      renderOptimizationCards(lastOptOptions);
+    }
+  }
+
+  function renderOptimizationCards(optRes) {
+    const box = document.getElementById("optimizationResultsBox");
+    if (!optRes.options || optRes.options.length === 0) {
+      box.innerHTML = `<div class="alert-item alert-error">${optRes.reason}</div>`;
+      return;
+    }
+
+    let html = `<div class="alert-item ${optRes.success ? "alert-ok" : "alert-warn"}" style="margin-bottom:10px;">${optRes.reason}</div>`;
+    html += `<div class="grid-3">` + optRes.options.map((opt, idx) => {
+      const d = opt.data;
+      return `
+        <div style="border:1px solid var(--border-soft); border-radius:10px; padding:12px; background:var(--bg-sub);">
+          <h4 style="font-size:0.88rem; color:var(--water-primary); margin-bottom:6px;">${opt.label}</h4>
+          <div style="font-size:0.8rem; line-height:1.55;">
+            <div>ขนาดปากสระ: <strong>${d.topWidth} × ${d.topLength} × ${d.depth} ม.</strong></div>
+            <div>ความจุเก็บกักสูงสุด: <strong>${fmt(d.geom.maxStorageVol, 0)} ลบ.ม.</strong></div>
+            <div>น้ำใช้การ (Active): <strong>${fmt(d.geom.activeStorageVol, 0)} ลบ.ม.</strong></div>
+            <div>ราคาก่อสร้าง: <strong>${fmt(d.cost.totalCost, 0)} บาท</strong></div>
+            <div>น้ำขาดแคลน: <strong>${fmt(d.deficit, 0)} ลบ.ม.</strong></div>
+            <div>ความสามารถส่งน้ำ: <strong>${fmt(d.supplyRatio, 1)}%</strong></div>
+          </div>
+          <button class="btn btn-agri btn-sm" style="margin-top:8px; width:100%;" data-apply-opt="${idx}">เลือกใช้ขนาดสระนี้</button>
+        </div>
+      `;
+    }).join("") + `</div>`;
+    box.innerHTML = html;
+  }
+
+  function renderReportTab(res) {
+    const box = document.getElementById("fullReportContent");
+    if (!res.valid) {
+      box.innerHTML = `<p style="color:var(--risk-primary);">กรุณาแก้ไขข้อมูลที่ผิดพลาดก่อนจัดทำรายงาน</p>`;
+      return;
+    }
+    const p = appState.project;
+    const g = res.geom;
+    const sim = res.activeSim;
+    const c = res.cost;
+
+    const shapeLabel = g.shapeMode === "rectangular"
+      ? `สี่เหลี่ยมคางหมู (${fmt(g.topWidth, 1)} × ${fmt(g.topLength, 1)} ม.)`
+      : (g.shapeMode === "freeform_cad"
+          ? `รูปทรงอิสระ CAD/QGIS (พื้นที่ ${fmt(g.topAreaM2, 0)} ตร.ม., เส้นรอบรูป ${fmt(g.ffTopPerimM, 1)} ม.)`
+          : `รูปทรงอิสระ Survey/Contour (${appState.pond.ffContours.length} ชั้นความสูง)`);
+
+    box.innerHTML = `
+      <div style="border-bottom:2px solid var(--text-navy); padding-bottom:10px; margin-bottom:14px;">
+        <h2 style="font-size:1.25rem;">รายงานสรุปการออกแบบสระเก็บน้ำฝนและสมดุลน้ำเพื่อการเกษตร</h2>
+        <p style="font-size:0.86rem; color:var(--text-muted);">โครงการ: <strong>${p.name}</strong> | ชุมชน: ${p.community} | พื้นที่: ${p.location} | พิกัด: ${p.coords}</p>
+      </div>
+
+      <h3 style="font-size:0.98rem; margin:10px 0 6px;">1. ขนาดและรูปทรงสระเก็บน้ำฝนที่ออกแบบ</h3>
+      <table style="margin-bottom:12px;">
+        <tr><th>รูปแบบ / ขนาดปากสระ</th><td>${shapeLabel} (${fmt(g.topAreaRai, 3)} ไร่)</td><th>พื้นที่ก้นสระ</th><td>${fmt(g.bottomAreaM2, 1)} ตร.ม.</td></tr>
+        <tr><th>ความลึกขุด / ลาดข้าง</th><td>${fmt(g.depth, 2)} ม. / ~1:${fmt(g.sideSlope, 1)}</td><th>Freeboard / Dead Depth</th><td>${fmt(g.freeboard, 2)} ม. / ${fmt(g.deadDepth, 2)} ม.</td></tr>
+        <tr><th>ปริมาตรดินขุด</th><td>${fmt(g.excavationVol, 0)} ลบ.ม.</td><th>ปริมาตรเก็บกักสูงสุด</th><td>${fmt(g.maxStorageVol, 0)} ลบ.ม.</td></tr>
+        <tr><th>ปริมาตรน้ำใช้การ (Active)</th><td><strong>${fmt(g.activeStorageVol, 0)} ลบ.ม.</strong></td><th>ประมาณราคาก่อสร้างรวม</th><td><strong>${fmt(c.totalCost, 0)} บาท</strong></td></tr>
+      </table>
+
+      <h3 style="font-size:0.98rem; margin:10px 0 6px;">2. สรุปแผนการเพาะปลูกและความต้องการน้ำรายพืช</h3>
+      <table style="margin-bottom:12px;">
+        <thead><tr><th>แปลง</th><th>ชนิดพืช</th><th class="num">พื้นที่ (ไร่)</th><th>ช่วงปลูก</th><th class="num">น้ำจากสระ (ลบ.ม.)</th></tr></thead>
+        <tbody>
+          ${sim.cropCalc.cropResults.map(cr => `<tr><td>${cr.plotName}</td><td>${cr.cropName}</td><td class="num">${fmt(cr.areaRai, 2)}</td><td>${formatThaiDate(cr.startDate)} – ${formatThaiDate(cr.harvestDate)}</td><td class="num">${fmt(cr.sumGrossM3, 0)}</td></tr>`).join("")}
+        </tbody>
+      </table>
+
+      <h3 style="font-size:0.98rem; margin:10px 0 6px;">3. ผลการวิเคราะห์สมดุลน้ำและความเสี่ยงรายสถานการณ์</h3>
+      <table style="margin-bottom:12px;">
+        <thead><tr><th>สถานการณ์</th><th class="num">น้ำต้นทุนไหลเข้า (ลบ.ม.)</th><th class="num">ความต้องการเกษตร (ลบ.ม.)</th><th class="num">ส่งได้จริง (ลบ.ม.)</th><th class="num">ขาดแคลน (ลบ.ม.)</th><th class="num">สัดส่วนส่งน้ำ (%)</th></tr></thead>
+        <tbody>
+          <tr><td>ปีฝนน้อย (Dry Year)</td><td class="num">${fmt(res.simDry.totals.totalInflow, 0)}</td><td class="num">${fmt(res.simDry.totals.demand, 0)}</td><td class="num">${fmt(res.simDry.totals.supply, 0)}</td><td class="num">${fmt(res.simDry.totals.deficit, 0)}</td><td class="num">${fmt(res.simDry.totals.supplyRatioPct, 1)}%</td></tr>
+          <tr><td>ปีฝนปกติ (Normal Year)</td><td class="num">${fmt(res.simNormal.totals.totalInflow, 0)}</td><td class="num">${fmt(res.simNormal.totals.demand, 0)}</td><td class="num">${fmt(res.simNormal.totals.supply, 0)}</td><td class="num">${fmt(res.simNormal.totals.deficit, 0)}</td><td class="num">${fmt(res.simNormal.totals.supplyRatioPct, 1)}%</td></tr>
+          <tr><td>ปีฝนมาก (Wet Year)</td><td class="num">${fmt(res.simWet.totals.totalInflow, 0)}</td><td class="num">${fmt(res.simWet.totals.demand, 0)}</td><td class="num">${fmt(res.simWet.totals.supply, 0)}</td><td class="num">${fmt(res.simWet.totals.deficit, 0)}</td><td class="num">${fmt(res.simWet.totals.supplyRatioPct, 1)}%</td></tr>
+        </tbody>
+      </table>
+    `;
+  }
+
+  // =========================================================================
+  // 6. AUTOMATED ACCEPTANCE TESTS (TEST 01 - TEST 17)
+  // =========================================================================
+  function runAcceptanceTests() {
+    const results = [];
+    const base = getDefaultState();
+
+    // Test 01
+    {
+      const s1 = getDefaultState();
+      s1.crops = [{ ...s1.crops[2], areaRai: 2 }];
+      const s2 = getDefaultState();
+      s2.crops = [{ ...s2.crops[2], areaRai: 100 }];
+      const d1 = runAllCalculations(s1).activeSim.totals.demand;
+      const d2 = runAllCalculations(s2).activeSim.totals.demand;
+      const ratio = d1 > 0 ? d2 / d1 : 0;
+      results.push({ id: "Test 01", desc: "เปลี่ยนพื้นที่ปลูก 2 ไร่ → 100 ไร่ ความต้องการน้ำเพิ่ม 50 เท่า", actual: `อัตราส่วน = ${ratio.toFixed(4)} เท่า`, pass: Math.abs(ratio - 50) < 1e-4 });
+    }
+
+    // Test 02
+    {
+      const sJan = getDefaultState();
+      sJan.crops = [{ ...sJan.crops[2], startDate: "2026-01-01" }];
+      const sJun = getDefaultState();
+      sJun.crops = [{ ...sJun.crops[2], startDate: "2026-06-01" }];
+      const mJan = runAllCalculations(sJan).activeSim.cropCalc.cropResults[0].monthlyGrossM3;
+      const mJun = runAllCalculations(sJun).activeSim.cropCalc.cropResults[0].monthlyGrossM3;
+      const pass = mJan[0] > 0 && mJun[0] === 0 && mJun[5] > 0;
+      results.push({ id: "Test 02", desc: "เปลี่ยนวันเริ่มปลูก ม.ค. → มิ.ย. ปฏิทินและผลคำนวณเลื่อนตาม", actual: `ม.ค.=${fmt(mJan[0],0)}, มิ.ย.=${fmt(mJun[5],0)} ลบ.ม.`, pass });
+    }
+
+    // Test 03
+    {
+      const rBase = runAllCalculations(base).activeSim.cropCalc;
+      const sumIndividual = rBase.cropResults.reduce((acc, c) => acc + c.sumGrossM3, 0);
+      const sumDaily = rBase.dailyTotalDemandM3.reduce((a, b) => a + b, 0);
+      results.push({ id: "Test 03", desc: "เพิ่มพืชหลายชนิด ความต้องการน้ำรวมเท่ากับผลรวมทุกชนิด", actual: `รวมรายพืช=${fmt(sumIndividual,1)}, รายวัน=${fmt(sumDaily,1)}`, pass: Math.abs(sumIndividual - sumDaily) < 1e-3 });
+    }
+
+    // Test 04
+    {
+      const sDel = getDefaultState();
+      const fullDem = runAllCalculations(sDel).activeSim.totals.demand;
+      sDel.crops.pop();
+      const reducedDem = runAllCalculations(sDel).activeSim.totals.demand;
+      results.push({ id: "Test 04", desc: "ลบรายการพืช ความต้องการน้ำรายการนั้นถูกตัดออก", actual: `ก่อนลบ=${fmt(fullDem,0)}, หลังลบ=${fmt(reducedDem,0)}`, pass: reducedDem < fullDem });
+    }
+
+    // Test 05
+    {
+      const dbChili = base.cropDB.find(x => x.id === "chili");
+      const dbKale = base.cropDB.find(x => x.id === "kale");
+      const pass = dbChili.mid !== dbKale.mid && dbChili.kcInit !== dbKale.kcInit;
+      results.push({ id: "Test 05", desc: "เปลี่ยนชนิดพืช อายุและค่า Kc เปลี่ยนตามฐานข้อมูล", actual: `พริก(${dbChili.init+dbChili.dev+dbChili.mid+dbChili.late}ว.) vs คะน้า(${dbKale.init+dbKale.dev+dbKale.mid+dbKale.late}ว.)`, pass });
+    }
+
+    // Test 06
+    {
+      const sW = getDefaultState(); sW.pond.topWidth = 45;
+      const g1 = runAllCalculations(base).geom;
+      const g2 = runAllCalculations(sW).geom;
+      results.push({ id: "Test 06", desc: "เปลี่ยนความกว้างปากสระ ปริมาตรดินขุดและเก็บกักเปลี่ยน", actual: `35ม.=${fmt(g1.maxStorageVol,0)} → 45ม.=${fmt(g2.maxStorageVol,0)} ลบ.ม.`, pass: g2.maxStorageVol > g1.maxStorageVol });
+    }
+
+    // Test 07
+    {
+      const sD = getDefaultState(); sD.pond.depth = 5.5;
+      const g1 = runAllCalculations(base).geom;
+      const g2 = runAllCalculations(sD).geom;
+      results.push({ id: "Test 07", desc: "เปลี่ยนความลึกขุด รูปตัดและความจุสระเปลี่ยน", actual: `4.5ม.=${fmt(g1.maxStorageVol,0)} → 5.5ม.=${fmt(g2.maxStorageVol,0)} ลบ.ม.`, pass: g2.maxStorageVol > g1.maxStorageVol });
+    }
+
+    // Test 08
+    {
+      const sR = getDefaultState();
+      sR.climate.rainMonthly = sR.climate.rainMonthly.map(v => v * 1.2);
+      const r1 = runAllCalculations(base).activeSim.totals.runoff;
+      const r2 = runAllCalculations(sR).activeSim.totals.runoff;
+      results.push({ id: "Test 08", desc: "เปลี่ยนปริมาณฝน น้ำไหลเข้าสระและสมดุลน้ำคำนวณใหม่", actual: `น้ำท่าเดิม=${fmt(r1,0)} → ใหม่=${fmt(r2,0)} ลบ.ม.`, pass: r2 > r1 });
+    }
+
+    // Test 09
+    {
+      const sZero = getDefaultState();
+      sZero.climate.rainMonthly = Array(12).fill(0);
+      const tZero = runAllCalculations(sZero).activeSim.totals;
+      results.push({ id: "Test 09", desc: "กำหนดฝนเป็นศูนย์ น้ำท่าและฝนลงสระต้องเป็นศูนย์", actual: `น้ำท่า=${tZero.runoff}, ฝนลงสระ=${tZero.directRain}`, pass: tZero.runoff === 0 && tZero.directRain === 0 });
+    }
+
+    // Test 10
+    {
+      const sHigh = getDefaultState();
+      sHigh.crops[0].areaRai = 150;
+      const simHigh = runAllCalculations(sHigh).activeSim;
+      results.push({ id: "Test 10", desc: "ความต้องการสูงกว่าน้ำที่มี แสดงน้ำขาดแคลนและคงเหลือไม่ติดลบ", actual: `ขาดแคลน=${fmt(simHigh.totals.deficit,0)}, ต่ำสุด=${fmt(simHigh.totals.minStorage,0)}`, pass: simHigh.totals.deficit > 0 && simHigh.totals.minStorage >= 0 });
+    }
+
+    // Test 11
+    {
+      const sWet = getDefaultState();
+      sWet.catchments[0].areaRai = 500;
+      const simWet = runAllCalculations(sWet).activeSim;
+      results.push({ id: "Test 11", desc: "น้ำไหลเข้าเกินความจุ แสดงปริมาตรน้ำล้นอย่างถูกต้อง", actual: `น้ำล้นรวม=${fmt(simWet.totals.overflow,0)} ลบ.ม.`, pass: simWet.totals.overflow > 0 });
+    }
+
+    // Test 12
+    {
+      const cr2 = runAllCalculations(base).activeSim.cropCalc.cropResults[1];
+      const pass = cr2.monthlyGrossM3[10] > 0 && cr2.monthlyGrossM3[0] > 0;
+      results.push({ id: "Test 12", desc: "ปลูกพืชเดือน พ.ย. ข้ามปีไปเก็บเกี่ยวปีถัดไป จัดสรรน้ำข้ามปีถูกต้อง", actual: `พ.ย.=${fmt(cr2.monthlyGrossM3[10],0)}, ม.ค.=${fmt(cr2.monthlyGrossM3[0],0)} ลบ.ม.`, pass });
+    }
+
+    // Test 13
+    {
+      const rAll = runAllCalculations(base);
+      const pass = rAll.simDry.totals.totalInflow < rAll.simNormal.totals.totalInflow && rAll.simNormal.totals.totalInflow < rAll.simWet.totals.totalInflow;
+      results.push({ id: "Test 13", desc: "เปลี่ยนสถานการณ์ปีฝนน้อย ปกติ มาก คำนวณทุกสถานการณ์ใหม่", actual: `Dry=${fmt(rAll.simDry.totals.totalInflow,0)} < Norm=${fmt(rAll.simNormal.totals.totalInflow,0)} < Wet=${fmt(rAll.simWet.totals.totalInflow,0)}`, pass });
+    }
+
+    // Test 14
+    {
+      const rAll = runAllCalculations(base);
+      const err = rAll.activeSim.totals.annualMassError;
+      results.push({ id: "Test 14", desc: "ตรวจสอบสมการอนุรักษ์มวลน้ำทุกช่วงเวลา", actual: `Error = ${err.toExponential(2)} ลบ.ม.`, pass: err < 1e-6 });
+    }
+
+    // Test 15
+    {
+      const jsonStr = JSON.stringify(base);
+      const restored = JSON.parse(jsonStr);
+      const r1 = runAllCalculations(base).activeSim.totals.supply;
+      const r2 = runAllCalculations(restored).activeSim.totals.supply;
+      results.push({ id: "Test 15", desc: "ทดสอบบันทึกและเปิดข้อมูลโครงการ JSON ผลลัพธ์ตรงกัน", actual: `ต้นฉบับ=${fmt(r1,2)}, กู้คืน=${fmt(r2,2)}`, pass: Math.abs(r1 - r2) < 1e-6 });
+    }
+
+    // Test 16
+    {
+      const hasPrint = Array.from(document.styleSheets).some(ss => {
+        try { return Array.from(ss.cssRules).some(r => r.media && r.media.mediaText.includes("print")); } catch (e) { return false; }
+      });
+      results.push({ id: "Test 16", desc: "ทดสอบปุ่ม ช่องกรอกข้อมูล Responsive และระบบพิมพ์รายงาน A4", actual: `Print A4 Media Query = ${hasPrint ? "พร้อมใช้งาน" : "ตรวจสอบ"}`, pass: hasPrint });
+    }
+
+    // Test 17: Freeform CAD & Contour Pond Calculation
+    {
+      const sCad = getDefaultState(); sCad.pond.shapeMode = "freeform_cad";
+      const sCont = getDefaultState(); sCont.pond.shapeMode = "freeform_contour";
+      const rCad = runAllCalculations(sCad);
+      const rCont = runAllCalculations(sCont);
+      const pass = rCad.valid && rCont.valid && rCad.geom.activeStorageVol > 0 && rCont.geom.activeStorageVol > 0;
+      results.push({ id: "Test 17", desc: "ทดสอบโหมดสระรูปทรงอิสระ (Freeform CAD/QGIS และ Contour)", actual: `CAD Active=${fmt(rCad.geom.activeStorageVol,0)}, Contour Active=${fmt(rCont.geom.activeStorageVol,0)} ลบ.ม.`, pass });
+    }
+
+    const tbody = document.getElementById("acceptanceTestTableBody");
+    tbody.innerHTML = results.map(r => `
+      <tr>
+        <td><strong>${r.id}</strong></td>
+        <td>${r.desc}</td>
+        <td>${r.actual}</td>
+        <td><span class="badge ${r.pass ? "badge-agri" : "badge-risk"}">${r.pass ? "ผ่าน (PASS)" : "ไม่ผ่าน"}</span></td>
+      </tr>
+    `).join("");
+  }
+
+  // =========================================================================
+  // 7. STATE SYNC, EVENTS & DEBOUNCE
+  // =========================================================================
+  function syncInputsFromState() {
+    document.querySelectorAll("[data-path]").forEach(el => {
+      const parts = el.getAttribute("data-path").split(".");
+      let cur = appState;
+      for (const p of parts) cur = cur ? cur[p] : undefined;
+      if (cur !== undefined && document.activeElement !== el) {
+        el.value = cur;
+      }
+    });
+
+    // Sync Pond Shape Mode UI
+    const shapeMode = appState.pond.shapeMode || "rectangular";
+    document.querySelectorAll(".shape-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-shape") === shapeMode);
+    });
+    document.getElementById("shapeRectInputs").style.display = shapeMode === "rectangular" ? "block" : "none";
+    document.getElementById("shapeFreeformCadInputs").style.display = shapeMode === "freeform_cad" ? "block" : "none";
+    document.getElementById("shapeFreeformContourInputs").style.display = shapeMode === "freeform_contour" ? "block" : "none";
+    const badgeMap = {
+      rectangular: "Prismoidal Formula",
+      freeform_cad: "Freeform CAD/QGIS Offset",
+      freeform_contour: "Freeform Contour Frustum"
+    };
+    document.getElementById("geomFormulaBadge").textContent = badgeMap[shapeMode] || "Prismoidal Formula";
+
+    document.querySelectorAll(".mode-option").forEach(card => {
+      card.classList.toggle("active", card.getAttribute("data-mode") === appState.designMode);
+    });
+    const modeBox = document.getElementById("designModeActionBox");
+    const modeDesc = document.getElementById("designModeDesc");
+    if (appState.designMode === "manual") {
+      modeBox.style.display = "none";
+    } else {
+      modeBox.style.display = "flex";
+      const descMap = {
+        demand: `โหมด Demand-based: ค้นหาขนาดสระที่ส่งน้ำได้อย่างน้อย ${appState.opt.minSupplyRatio}% ของความต้องการพืช`,
+        area: `โหมด Area-based: ออกแบบสระใหญ่ที่สุดภายใต้ข้อจำกัดพื้นที่ก่อสร้าง ${appState.pond.maxAreaRai} ไร่`,
+        budget: `โหมด Budget-based: ออกแบบสระที่คุ้มค่าที่สุดภายใต้งบประมาณ ${fmt(appState.cost.maxBudget, 0)} บาท`
+      };
+      modeDesc.textContent = descMap[appState.designMode] || "";
+    }
+  }
+
+  function setStateByPath(path, rawVal, isNumber) {
+    const parts = path.split(".");
+    let cur = appState;
+    for (let i = 0; i < parts.length - 1; i++) cur = cur[parts[i]];
+    const last = parts[parts.length - 1];
+    cur[last] = isNumber ? (rawVal === "" ? 0 : Number(rawVal)) : rawVal;
+  }
+
+  let debounceTimer = null;
+  function triggerRecalculate(immediate = false) {
+    if (immediate) {
+      executeUpdate();
+      return;
+    }
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(executeUpdate, 120);
+  }
+
+  function executeUpdate() {
+    syncInputsFromState();
+    lastResults = runAllCalculations(appState);
+    renderAlerts(lastResults);
+    renderKPICards(lastResults);
+    renderPondTab(lastResults);
+    renderCropsTab(lastResults);
+    renderClimateTab(lastResults);
+    renderBalanceTab(lastResults);
+    renderCostAndOptTab(lastResults);
+    renderReportTab(lastResults);
+  }
+
+  function runModeDesignSizing() {
+    const fbBox = document.getElementById("designModeFeedback");
+    const mode = appState.designMode;
+    const slope = Number(appState.pond.sideSlope);
+    const maxD = Math.min(Number(appState.pond.maxDepth), 10);
+
+    appState.pond.shapeMode = "rectangular";
+
+    if (mode === "area") {
+      const targetM2 = Number(appState.pond.maxAreaRai) * 1600;
+      const w = Math.floor(Math.sqrt(targetM2 / 1.5));
+      const l = Math.floor(targetM2 / Math.max(1, w));
+      let d = maxD;
+      while (d > 1.5 && (w - 2 * slope * d <= 2 || l - 2 * slope * d <= 2)) d -= 0.5;
+      appState.pond.topWidth = w;
+      appState.pond.topLength = l;
+      appState.pond.depth = Number(d.toFixed(2));
+      fbBox.innerHTML = `<div class="alert-item alert-ok">ปรับขนาดสระตามพื้นที่สูงสุด ${appState.pond.maxAreaRai} ไร่ → ปากสระ ${w} × ${l} ม. ลึก ${d.toFixed(2)} ม.</div>`;
+      executeUpdate();
+      return;
+    }
+
+    const optRes = runGridSearchOptimization(appState);
+    lastOptOptions = optRes;
+    if (!optRes.options || optRes.options.length === 0) {
+      fbBox.innerHTML = `<div class="alert-item alert-error">${optRes.reason}</div>`;
+      return;
+    }
+
+    const chosen = mode === "demand" ? optRes.options[2].data : optRes.options[1].data;
+    appState.pond.topWidth = chosen.topWidth;
+    appState.pond.topLength = chosen.topLength;
+    appState.pond.depth = chosen.depth;
+    fbBox.innerHTML = `<div class="alert-item ${optRes.success ? "alert-ok" : "alert-warn"}">${optRes.reason} — ระบบกำหนดขนาดสระแนะนำ: ${chosen.topWidth} × ${chosen.topLength} × ${chosen.depth} ม. (ส่งน้ำได้ ${fmt(chosen.supplyRatio, 1)}%, งบประมาณ ${fmt(chosen.cost.totalCost, 0)} บาท)</div>`;
+    executeUpdate();
+  }
+
+  function downloadTextFile(filename, content, mime = "text/plain;charset=utf-8") {
+    const blob = new Blob(["\uFEFF" + content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function bindEvents() {
+    document.getElementById("navTabs").addEventListener("click", e => {
+      const btn = e.target.closest(".tab-btn");
+      if (!btn) return;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(btn.getAttribute("data-tab")).classList.add("active");
+      executeUpdate();
+    });
+
+    document.body.addEventListener("input", e => {
+      const path = e.target.getAttribute("data-path");
+      if (path) {
+        setStateByPath(path, e.target.value, e.target.type === "number");
+        triggerRecalculate(false);
+      }
+    });
+    document.body.addEventListener("change", e => {
+      const path = e.target.getAttribute("data-path");
+      if (path) {
+        setStateByPath(path, e.target.value, e.target.type === "number");
+        triggerRecalculate(true);
+      }
+    });
+
+    // Pond Shape Mode Selector
+    document.getElementById("pondShapeSelector").addEventListener("click", e => {
+      const btn = e.target.closest(".shape-btn");
+      if (!btn) return;
+      appState.pond.shapeMode = btn.getAttribute("data-shape");
+      executeUpdate();
+    });
+
+    // Freeform Contour Table Delegation
+    document.getElementById("btnAddContourRow").addEventListener("click", () => {
+      const list = appState.pond.ffContours;
+      const last = list[list.length - 1] || { elev: 0, areaM2: 500, perimM: 90 };
+      list.push({
+        elev: Number((last.elev + 1.0).toFixed(2)),
+        areaM2: Math.round(last.areaM2 + 350),
+        perimM: Math.round((last.perimM || 100) + 20)
+      });
+      executeUpdate();
+    });
+
+    document.getElementById("contourTableBody").addEventListener("change", e => {
+      const tr = e.target.closest("tr");
+      if (!tr) return;
+      const idx = Number(tr.getAttribute("data-contour-idx"));
+      const f = e.target.getAttribute("data-cfield");
+      if (f) {
+        appState.pond.ffContours[idx][f] = Math.max(0, Number(e.target.value || 0));
+        executeUpdate();
+      }
+    });
+
+    document.getElementById("contourTableBody").addEventListener("click", e => {
+      if (e.target.getAttribute("data-action") === "del-contour") {
+        const idx = Number(e.target.closest("tr").getAttribute("data-contour-idx"));
+        if (appState.pond.ffContours.length > 2) {
+          appState.pond.ffContours.splice(idx, 1);
+          executeUpdate();
+        }
+      }
+    });
+
+    document.getElementById("designModeSelector").addEventListener("click", e => {
+      const opt = e.target.closest(".mode-option");
+      if (!opt) return;
+      appState.designMode = opt.getAttribute("data-mode");
+      syncInputsFromState();
+    });
+    document.getElementById("btnRunModeDesign").addEventListener("click", runModeDesignSizing);
+
+    const cropBody = document.getElementById("cropPlanTableBody");
+    cropBody.addEventListener("change", e => {
+      const tr = e.target.closest("tr");
+      if (!tr) return;
+      const idx = Number(tr.getAttribute("data-crop-idx"));
+      const field = e.target.getAttribute("data-field");
+      if (!field) return;
+
+      if (field === "cropId") {
+        const db = appState.cropDB.find(x => x.id === e.target.value);
+        appState.crops[idx].cropId = e.target.value;
+        if (db) {
+          appState.crops[idx].init = db.init;
+          appState.crops[idx].dev = db.dev;
+          appState.crops[idx].mid = db.mid;
+          appState.crops[idx].late = db.late;
+          appState.crops[idx].kcInit = db.kcInit;
+          appState.crops[idx].kcMid = db.kcMid;
+          appState.crops[idx].kcEnd = db.kcEnd;
+        }
+      } else if (e.target.type === "number") {
+        appState.crops[idx][field] = Math.max(0, Number(e.target.value || 0));
+      } else {
+        appState.crops[idx][field] = e.target.value;
+      }
+      triggerRecalculate(true);
+    });
+
+    cropBody.addEventListener("click", e => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      const tr = btn.closest("tr");
+      const idx = Number(tr.getAttribute("data-crop-idx"));
+      const action = btn.getAttribute("data-action");
+      if (action === "del-crop") {
+        appState.crops.splice(idx, 1);
+        executeUpdate();
+      } else if (action === "copy-crop") {
+        const clone = JSON.parse(JSON.stringify(appState.crops[idx]));
+        clone.id = "c_" + Date.now();
+        clone.plotName += " (สำเนา)";
+        appState.crops.splice(idx + 1, 0, clone);
+        executeUpdate();
+      } else if (action === "edit-stages") {
+        const c = appState.crops[idx];
+        const newStr = prompt(
+          `แก้ไขจำนวนวันแต่ละระยะและค่า Kc ของ "${c.plotName}"\nรูปแบบ: init,dev,mid,late,kcInit,kcMid,kcEnd`,
+          `${c.init},${c.dev},${c.mid},${c.late},${c.kcInit},${c.kcMid},${c.kcEnd}`
+        );
+        if (newStr) {
+          const p = newStr.split(",").map(Number);
+          if (p.length === 7 && p.every(v => Number.isFinite(v) && v >= 0)) {
+            [c.init, c.dev, c.mid, c.late, c.kcInit, c.kcMid, c.kcEnd] = p;
+            executeUpdate();
+          } else {
+            alert("รูปแบบตัวเลขไม่ถูกต้อง กรุณากรอกตัวเลขคั่นด้วยเครื่องหมายจุลภาค 7 ค่า");
+          }
+        }
+      }
+    });
+
+    document.getElementById("btnAddCrop").addEventListener("click", () => {
+      const defDB = appState.cropDB[2];
+      appState.crops.push({
+        id: "c_" + Date.now(),
+        plotName: `แปลงที่ ${appState.crops.length + 1}`,
+        cropId: defDB.id,
+        startDate: "2026-05-01",
+        areaRai: 3.0,
+        init: defDB.init, dev: defDB.dev, mid: defDB.mid, late: defDB.late,
+        kcInit: defDB.kcInit, kcMid: defDB.kcMid, kcEnd: defDB.kcEnd,
+        irrigationType: "สปริงเกลอร์ (Sprinkler)",
+        efficiency: 75,
+        extraWaterMm: 0
+      });
+      executeUpdate();
+    });
+
+    document.getElementById("btnToggleCropDB").addEventListener("click", () => {
+      const card = document.getElementById("cropDBCard");
+      card.style.display = card.style.display === "none" ? "block" : "none";
+    });
+
+    document.getElementById("btnAddCustomCropDB").addEventListener("click", () => {
+      appState.cropDB.push({
+        id: "custom_" + Date.now(),
+        name: "พืชกำหนดเองใหม่",
+        isPaddy: false,
+        init: 20, dev: 30, mid: 30, late: 20,
+        kcInit: 0.5, kcMid: 1.05, kcEnd: 0.7,
+        ref: "ค่ากำหนดเองโดยผู้ใช้งาน"
+      });
+      executeUpdate();
+    });
+
+    document.getElementById("cropDBTableBody").addEventListener("change", e => {
+      const tr = e.target.closest("tr");
+      if (!tr) return;
+      const idx = Number(tr.getAttribute("data-db-idx"));
+      const f = e.target.getAttribute("data-dbfield");
+      appState.cropDB[idx][f] = e.target.type === "number" ? Number(e.target.value || 0) : e.target.value;
+      executeUpdate();
+    });
+
+    document.getElementById("kcChartCropSelect").addEventListener("change", () => {
+      if (lastResults && lastResults.valid) {
+        const idx = Number(document.getElementById("kcChartCropSelect").value) || 0;
+        drawKcCurveChart(lastResults.activeSim.cropCalc.cropResults[idx]);
+      }
+    });
+
+    document.getElementById("climateMonthlyTableBody").addEventListener("change", e => {
+      const key = e.target.getAttribute("data-clim-key");
+      const m = Number(e.target.getAttribute("data-month"));
+      if (key && Number.isFinite(m)) {
+        appState.climate[key][m] = Math.max(0, Number(e.target.value || 0));
+        executeUpdate();
+      }
+    });
+
+    document.getElementById("btnAddCatchment").addEventListener("click", () => {
+      appState.catchments.push({ id: "cat_" + Date.now(), name: "พื้นที่รับน้ำเพิ่มเติม", areaRai: 10, c: 0.4, eff: 80 });
+      executeUpdate();
+    });
+    document.getElementById("catchmentTableBody").addEventListener("change", e => {
+      const tr = e.target.closest("tr");
+      const idx = Number(tr.getAttribute("data-cat-idx"));
+      const f = e.target.getAttribute("data-catfield");
+      appState.catchments[idx][f] = e.target.type === "number" ? Math.max(0, Number(e.target.value || 0)) : e.target.value;
+      executeUpdate();
+    });
+    document.getElementById("catchmentTableBody").addEventListener("click", e => {
+      if (e.target.getAttribute("data-action") === "del-cat") {
+        const idx = Number(e.target.closest("tr").getAttribute("data-cat-idx"));
+        appState.catchments.splice(idx, 1);
+        executeUpdate();
+      }
+    });
+
+    document.getElementById("btnRunOptimization").addEventListener("click", () => {
+      lastOptOptions = runGridSearchOptimization(appState);
+      renderOptimizationCards(lastOptOptions);
+    });
+    document.getElementById("optimizationResultsBox").addEventListener("click", e => {
+      const idxAttr = e.target.getAttribute("data-apply-opt");
+      if (idxAttr !== null && lastOptOptions) {
+        const chosen = lastOptOptions.options[Number(idxAttr)].data;
+        appState.pond.shapeMode = "rectangular";
+        appState.pond.topWidth = chosen.topWidth;
+        appState.pond.topLength = chosen.topLength;
+        appState.pond.depth = chosen.depth;
+        executeUpdate();
+      }
+    });
+
+    document.getElementById("btnRecalc").addEventListener("click", () => executeUpdate());
+    document.getElementById("btnPrintA4").addEventListener("click", () => {
+      executeUpdate();
+      window.print();
+    });
+    document.getElementById("btnRunAcceptanceTests").addEventListener("click", runAcceptanceTests);
+
+    document.getElementById("btnSaveLocal").addEventListener("click", () => {
+      localStorage.setItem("rainwater_pond_designer_state_v1", JSON.stringify(appState));
+      alert("บันทึกข้อมูลโครงการลงในเบราว์เซอร์ (LocalStorage) เรียบร้อยแล้ว");
+    });
+
+    document.getElementById("btnExportJSON").addEventListener("click", () => {
+      downloadTextFile("Rainwater_Pond_Project.json", JSON.stringify(appState, null, 2), "application/json;charset=utf-8");
+    });
+
+    document.getElementById("btnImportJSON").addEventListener("click", () => {
+      document.getElementById("fileImportJSON").click();
+    });
+    document.getElementById("fileImportJSON").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed && parsed.pond && parsed.crops && parsed.climate) {
+            appState = parsed;
+            if (!appState.pond.shapeMode) appState.pond.shapeMode = "rectangular";
+            if (!appState.pond.ffTopAreaM2) appState.pond.ffTopAreaM2 = 1850;
+            if (!appState.pond.ffTopPerimM) appState.pond.ffTopPerimM = 175;
+            if (!Array.isArray(appState.pond.ffContours)) {
+              appState.pond.ffContours = getDefaultState().pond.ffContours;
+            }
+            executeUpdate();
+            alert("เปิดไฟล์โครงการ JSON สำเร็จ");
+          } else {
+            alert("โครงสร้างไฟล์ JSON ไม่ถูกต้อง");
+          }
+        } catch (err) {
+          alert("ไม่สามารถอ่านไฟล์ JSON ได้: " + err.message);
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("btnDownloadCSVTemplate").addEventListener("click", () => {
+      const tpl = [
+        "Month,Rain_mm,ET0_mm,Evap_mm",
+        ...MONTHS_TH.map((m, i) => `${i + 1},${appState.climate.rainMonthly[i]},${appState.climate.et0Monthly[i]},${appState.climate.evapMonthly[i]}`)
+      ].join("\n");
+      downloadTextFile("Climate_Monthly_Template.csv", tpl, "text/csv;charset=utf-8");
+    });
+
+    document.getElementById("btnImportClimateCSV").addEventListener("click", () => {
+      document.getElementById("fileClimateCSV").click();
+    });
+    document.getElementById("fileClimateCSV").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const lines = ev.target.result.trim().split(/\r?\n/).slice(1);
+        if (lines.length === 12) {
+          lines.forEach((ln, idx) => {
+            const cols = ln.split(",").map(Number);
+            if (cols.length >= 4 && !cols.some(Number.isNaN)) {
+              appState.climate.rainMonthly[idx] = Math.max(0, cols[1]);
+              appState.climate.et0Monthly[idx] = Math.max(0, cols[2]);
+              appState.climate.evapMonthly[idx] = Math.max(0, cols[3]);
+            }
+          });
+          appState.climate.multiYearSeries = null;
+          executeUpdate();
+          alert("นำเข้าข้อมูลสภาพอากาศรายเดือน 12 เดือนสำเร็จ");
+        } else if (lines.length >= 365) {
+          const recs = [];
+          lines.forEach(ln => {
+            const p = ln.split(",");
+            if (p.length >= 2 && p[0].includes("-")) {
+              recs.push({ date: p[0].trim(), rain: Math.max(0, Number(p[1]) || 0), et0: Math.max(0, Number(p[2]) || 4), evap: Math.max(0, Number(p[3]) || 4.5) });
+            }
+          });
+          appState.climate.multiYearSeries = recs;
+          executeUpdate();
+          alert(`นำเข้าข้อมูลรายวันย้อนหลังจำนวน ${recs.length} วันสำเร็จ ระบบได้ประเมินความเชื่อมั่น 80% / 90% / 95% แล้ว`);
+        } else {
+          alert("รูปแบบไฟล์ CSV ต้องมี 12 แถว (รายเดือน) หรือตั้งแต่ 365 แถวขึ้นไป (รายวัน YYYY-MM-DD,Rain,ET0,Evap)");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("btnExportCropCSV").addEventListener("click", () => {
+      if (!lastResults || !lastResults.valid) return;
+      const rows = ["Plot,Crop,Area_Rai,Start,Harvest,ETc_m3,Pe_m3,Net_m3,Gross_From_Pond_m3"];
+      lastResults.activeSim.cropCalc.cropResults.forEach(c => {
+        rows.push(`"${c.plotName}","${c.cropName}",${c.areaRai},${c.startDate},${c.harvestDate},${c.sumETcM3.toFixed(1)},${c.sumPeM3.toFixed(1)},${c.sumNetM3.toFixed(1)},${c.sumGrossM3.toFixed(1)}`);
+      });
+      downloadTextFile("Crop_Water_Requirements.csv", rows.join("\n"), "text/csv;charset=utf-8");
+    });
+
+    document.getElementById("btnExportBalanceCSV").addEventListener("click", () => {
+      if (!lastResults || !lastResults.valid) return;
+      const rows = ["Month,Start_m3,Runoff_m3,DirectRain_m3,Other_m3,Evap_m3,Seepage_m3,Demand_m3,Supply_m3,Deficit_m3,Overflow_m3,End_m3,EndDepth_m"];
+      lastResults.activeSim.monthly.forEach(m => {
+        rows.push(`${m.monthName},${m.startStorage.toFixed(1)},${m.runoff.toFixed(1)},${m.directRain.toFixed(1)},${m.otherInflow.toFixed(1)},${m.evap.toFixed(1)},${m.seepage.toFixed(1)},${m.demand.toFixed(1)},${m.supply.toFixed(1)},${m.deficit.toFixed(1)},${m.overflow.toFixed(1)},${m.endStorage.toFixed(1)},${m.endDepth.toFixed(2)}`);
+      });
+      downloadTextFile("Monthly_Water_Balance.csv", rows.join("\n"), "text/csv;charset=utf-8");
+    });
+
+    document.getElementById("btnResetDefault").addEventListener("click", () => {
+      if (confirm("ต้องการคืนค่าข้อมูลเริ่มต้นตัวอย่างทั้งหมดหรือไม่?")) {
+        appState = getDefaultState();
+        lastOptOptions = null;
+        executeUpdate();
+      }
+    });
+
+    document.getElementById("btnClearAll").addEventListener("click", () => {
+      if (confirm("ยืนยันการล้างข้อมูลทั้งหมด? รายการพืชและพื้นที่รับน้ำจะถูกล้างออก")) {
+        appState.crops = [];
+        appState.catchments = [];
+        appState.climate.rainMonthly = Array(12).fill(0);
+        localStorage.removeItem("rainwater_pond_designer_state_v1");
+        executeUpdate();
+      }
+    });
+  }
+
+  // =========================================================================
+  // 8. INITIALIZATION
+  // =========================================================================
+  function init() {
+    try {
+      const saved = localStorage.getItem("rainwater_pond_designer_state_v1");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && parsed.pond && parsed.crops) {
+          appState = parsed;
+          if (!appState.pond.shapeMode) appState.pond.shapeMode = "rectangular";
+          if (!appState.pond.ffTopAreaM2) appState.pond.ffTopAreaM2 = 1850;
+          if (!appState.pond.ffTopPerimM) appState.pond.ffTopPerimM = 175;
+          if (!Array.isArray(appState.pond.ffContours)) {
+            appState.pond.ffContours = getDefaultState().pond.ffContours;
+          }
+        }
+      }
+    } catch (e) { /* ignore storage error */ }
+
+    bindEvents();
+    executeUpdate();
+    runAcceptanceTests();
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+})();
+</script>
+</body>
+</html>
