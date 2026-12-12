@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Smart Water Balance</title>
+<title>Smart Water Balance and Crop Planning System</title>
 <style>
   :root {
     --bg-main: #f4f7f9;
@@ -347,11 +347,17 @@
     <input type="file" id="fileImportJSON" accept=".json" style="display:none">
     <button class="btn btn-outline" id="btnPrintA4">บันทึกเป็น PDF</button>
     <button class="btn btn-outline" id="btnResetDefault">คืนค่าเริ่มต้น</button>
+    <a href="Smart_Water_Balance_Complete_Manual.html" target="_blank" rel="noopener" class="btn btn-primary" style="text-decoration:none;" title="เปิดคู่มือการใช้งานฉบับสมบูรณ์">คู่มือการใช้งาน</a>
+    <a href="Smart_Water_Balance_Training_Slides.html" target="_blank" rel="noopener" class="btn btn-warn" style="text-decoration:none;" title="เปิดสไลด์นำเสนอสำหรับวิทยากร">สไลด์อบรม</a>
     <button class="btn btn-danger btn-sm" id="btnClearAll">ล้างข้อมูล</button>
   </div>
 </header>
 
 <div class="container">
+  <div id="jsonBackupNotice" class="no-print" style="background:#e3f1fa; border-left:4px solid #2574a9; padding:9px 14px; border-radius:8px; margin-bottom:12px; font-size:0.84rem; color:#162a45; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+    <span><strong>คำแนะนำการเก็บรักษาข้อมูล:</strong> ระบบบันทึกข้อมูลแยกเฉพาะในเบราว์เซอร์ของเครื่องที่ใช้งานอยู่ แนะนำให้กดปุ่ม <strong>"ส่งออก JSON"</strong> บนแถบเครื่องมือด้านบนเพื่อสำรองไฟล์โครงการเก็บไว้ทุกครั้งหลังแก้ไขเสร็จ</span>
+    <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('btnExportJSON').click()">ส่งออก JSON สำรองข้อมูลทันที</button>
+  </div>
   <!--div class="disclaimer-banner">
     <strong>ข้อจำกัดความรับผิดชอบทางวิศวกรรม:</strong> ระบบนี้เป็นเครื่องมือสนับสนุนการวางแผนและออกแบบเบื้องต้น (Preliminary Planning &amp; Design Tool) เท่านั้น <strong>ไม่ใช่แบบก่อสร้างที่ผ่านการรับรองทางวิศวกรรม</strong> การกำหนดความลาดข้าง เสถียรภาพของลาดดิน ฐานราก และขนาดอาคารระบายน้ำล้น (Spillway) ต้องได้รับการตรวจสอบและรับรองจากวิศวกรผู้เชี่ยวชาญก่อนดำเนินการก่อสร้างจริง
   </div-->
