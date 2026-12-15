@@ -370,12 +370,12 @@
 
   <!-- Navigation Tabs -->
   <div class="nav-tabs no-print" id="navTabs">
-    <button class="tab-btn active" data-tab="tab-pond">1. ออกแบบสระ &amp; รูปตัด</button>
-    <button class="tab-btn" data-tab="tab-crops">2. แผนเพาะปลูก &amp; ฐานข้อมูลพืช</button>
-    <button class="tab-btn" data-tab="tab-climate">3. ข้อมูลฝน พื้นที่รับน้ำ &amp; การสูญเสีย</button>
-    <button class="tab-btn" data-tab="tab-balance">4. สมดุลน้ำ &amp; สถานการณ์เสี่ยง</button>
-    <button class="tab-btn" data-tab="tab-opt">5. ค้นหาขนาดสระ &amp; ประมาณราคา</button>
-    <button class="tab-btn" data-tab="tab-report">6. รายงาน A4 สมการ &amp; ผลทดสอบ</button>
+    <button class="tab-btn active" data-tab="tab-pond">1. ออกแบบสระ</button>
+    <button class="tab-btn" data-tab="tab-crops">2. แผนเพาะปลูก</button>
+    <button class="tab-btn" data-tab="tab-climate">3. ข้อมูลฝน พื้นที่รับน้ำ</button>
+    <button class="tab-btn" data-tab="tab-balance">4. สมดุลน้ำ</button>
+    <button class="tab-btn" data-tab="tab-opt">5. ประมาณราคา</button>
+    <button class="tab-btn" data-tab="tab-report">6. รายงาน A4</button>
   </div>
 
   <!-- TAB 1: POND DESIGN & GEOMETRY -->
@@ -433,16 +433,16 @@
     <div class="grid-2">
       <div class="card">
         <div class="card-header">
-          <div class="card-title">พารามิเตอร์รูปทรงสระ (Pond Geometry)</div>
+          <div class="card-title">พารามิเตอร์รูปทรงสระ</div>
           <span class="badge badge-water" id="geomFormulaBadge">Prismoidal Formula</span>
         </div>
 
         <!-- Shape Mode Selector: Rectangular vs Freeform -->
-        <label style="font-size:0.82rem; font-weight:700; display:block; margin-bottom:6px;">เลือกรูปทรงสระ (Pond Shape):</label>
+        <label style="font-size:0.82rem; font-weight:700; display:block; margin-bottom:6px;">เลือกรูปทรงสระ:</label>
         <div class="shape-toggle" id="pondShapeSelector">
-          <button type="button" class="shape-btn active" data-shape="rectangular">1. สี่เหลี่ยมคางหมูมาตรฐาน (Rectangular)</button>
-          <button type="button" class="shape-btn" data-shape="freeform_cad">2. รูปทรงอิสระ: พื้นที่ปากสระ + เส้นรอบรูป (CAD/QGIS)</button>
-          <button type="button" class="shape-btn" data-shape="freeform_contour">3. รูปทรงอิสระ: ตารางชั้นความสูง–พื้นที่ (Survey/Contour)</button>
+          <button type="button" class="shape-btn active" data-shape="rectangular">1. สี่เหลี่ยมคางหมูมาตรฐาน</button>
+          <button type="button" class="shape-btn" data-shape="freeform_cad">2. รูปทรงอิสระ: พื้นที่ปากสระ + เส้นรอบรูป</button>
+          <!--button type="button" class="shape-btn" data-shape="freeform_contour">3. รูปทรงอิสระ: ตารางชั้นความสูง–พื้นที่ (Survey/Contour)</button-->
         </div>
 
         <!-- Rectangular Inputs -->
@@ -547,7 +547,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <!--div class="card">
         <div class="card-header">
           <div class="card-title">รูปตัดขวางสระแบบไดนามิก (Dynamic Cross-Section)</div>
           <span class="badge badge-agri">อัปเดตอัตโนมัติ</span>
@@ -560,7 +560,7 @@
         <div class="chart-box">
           <canvas id="chartEAC" class="chart-canvas" width="600" height="260"></canvas>
         </div>
-      </div>
+      </div-->
     </div>
   </div>
 
