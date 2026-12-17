@@ -50,20 +50,20 @@
   }
   .brand-title { font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
   .brand-sub { font-size: 0.82rem; color: #b9d3eb; margin-top: 2px; }
-  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
-  .btn {
-    border: 1px solid transparent;
-    border-radius: 8px;
-    padding: 7px 13px;
-    font-size: 0.84rem;
-    font-weight: 600;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    transition: all 0.15s ease;
-    background: #fff;
-    color: var(--text-navy);
+  /* ลดขนาดแถบปุ่มเครื่องมือหลักด้านบนลงประมาณ 50% */
+  .toolbar {
+    gap: 4px;
+  }
+  .toolbar .btn {
+    padding: 3px 7px;
+    font-size: 0.68rem;
+    line-height: 1.25;
+    border-radius: 5px;
+    gap: 3px;
+  }
+  .toolbar .btn svg {
+    width: 11px;
+    height: 11px;
   }
   .btn:hover { transform: translateY(-1px); box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
   .btn-primary { background: var(--water-primary); color: #fff; }
@@ -99,26 +99,27 @@
   .alert-ok { background: var(--agri-light); color: #1b5c3b; border-left: 4px solid var(--agri-primary); }
 
   /* KPI Grid */
+ /* KPI Grid (ลดขนาดลง ~30% ให้กระชับขึ้น) */
   .kpi-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
-    gap: 12px;
-    margin-bottom: 18px;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
   }
   .kpi-card {
     background: var(--bg-card);
-    border-radius: var(--radius);
-    padding: 13px 15px;
+    border-radius: 9px;
+    padding: 8px 10px;
     box-shadow: var(--shadow-sm);
     border: 1px solid var(--border-soft);
-    border-top: 4px solid var(--water-primary);
+    border-top: 3px solid var(--water-primary);
   }
   .kpi-card.agri { border-top-color: var(--agri-primary); }
   .kpi-card.risk { border-top-color: var(--risk-primary); }
   .kpi-card.warn { border-top-color: var(--warn-primary); }
-  .kpi-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
-  .kpi-value { font-size: 1.32rem; font-weight: 700; margin: 4px 0 2px; color: var(--text-navy); }
-  .kpi-sub { font-size: 0.75rem; color: var(--text-muted); }
+  .kpi-label { font-size: 0.68rem; color: var(--text-muted); font-weight: 600; line-height: 1.25; }
+  .kpi-value { font-size: 0.96rem; font-weight: 700; margin: 2px 0 1px; color: var(--text-navy); }
+  .kpi-sub { font-size: 0.64rem; color: var(--text-muted); line-height: 1.2; }
 
   /* Tabs */
   .nav-tabs {
@@ -348,41 +349,47 @@
     <button class="btn btn-outline" id="btnPrintA4">บันทึกเป็น PDF</button>
     <button class="btn btn-outline" id="btnResetDefault">คืนค่าเริ่มต้น</button>
     <a href="Smart_Water_Balance_Complete_Manual.html" target="_blank" rel="noopener" class="btn btn-primary" style="text-decoration:none;" title="เปิดคู่มือการใช้งานฉบับสมบูรณ์">คู่มือการใช้งาน</a>
-    <a href="Smart_Water_Balance_Training_Slides.html" target="_blank" rel="noopener" class="btn btn-warn" style="text-decoration:none;" title="เปิดสไลด์นำเสนอสำหรับวิทยากร">สไลด์อบรม</a>
+    <!--a href="Smart_Water_Balance_Training_Slides.html" target="_blank" rel="noopener" class="btn btn-warn" style="text-decoration:none;" title="เปิดสไลด์นำเสนอสำหรับวิทยากร">สไลด์อบรม</a-->
     <button class="btn btn-danger btn-sm" id="btnClearAll">ล้างข้อมูล</button>
   </div>
 </header>
-
-<div class="container">
-  <div id="jsonBackupNotice" class="no-print" style="background:#e3f1fa; border-left:4px solid #2574a9; padding:9px 14px; border-radius:8px; margin-bottom:12px; font-size:0.84rem; color:#162a45; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-    <span><strong>คำแนะนำการเก็บรักษาข้อมูล:</strong> ระบบบันทึกข้อมูลแยกเฉพาะในเบราว์เซอร์ของเครื่องที่ใช้งานอยู่ แนะนำให้กดปุ่ม <strong>"ส่งออก JSON"</strong> บนแถบเครื่องมือด้านบนเพื่อสำรองไฟล์โครงการเก็บไว้ทุกครั้งหลังแก้ไขเสร็จ</span>
-    <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('btnExportJSON').click()">ส่งออก JSON สำรองข้อมูลทันที</button>
-  </div>
-  <!--div class="disclaimer-banner">
-    <strong>ข้อจำกัดความรับผิดชอบทางวิศวกรรม:</strong> ระบบนี้เป็นเครื่องมือสนับสนุนการวางแผนและออกแบบเบื้องต้น (Preliminary Planning &amp; Design Tool) เท่านั้น <strong>ไม่ใช่แบบก่อสร้างที่ผ่านการรับรองทางวิศวกรรม</strong> การกำหนดความลาดข้าง เสถียรภาพของลาดดิน ฐานราก และขนาดอาคารระบายน้ำล้น (Spillway) ต้องได้รับการตรวจสอบและรับรองจากวิศวกรผู้เชี่ยวชาญก่อนดำเนินการก่อสร้างจริง
-  </div-->
-
-  <!-- Dynamic Alerts -->
-  <div id="alertContainer" class="alert-stack"></div>
-
-  <!-- KPI Cards -->
-  <div class="kpi-grid" id="kpiGrid"></div>
-
-  <!-- Navigation Tabs -->
+ <!-- Navigation Tabs -->
   <div class="nav-tabs no-print" id="navTabs">
-    <button class="tab-btn active" data-tab="tab-pond">1. ออกแบบสระ</button>
+    <button class="tab-btn active" data-tab="tab-pond">1. ขนาดสระ</button>
     <button class="tab-btn" data-tab="tab-crops">2. แผนเพาะปลูก</button>
     <button class="tab-btn" data-tab="tab-climate">3. ข้อมูลฝน พื้นที่รับน้ำ</button>
     <button class="tab-btn" data-tab="tab-balance">4. สมดุลน้ำ</button>
     <button class="tab-btn" data-tab="tab-opt">5. ประมาณราคา</button>
     <button class="tab-btn" data-tab="tab-report">6. รายงาน A4</button>
   </div>
+<div class="container">
+  <!--div id="jsonBackupNotice" class="no-print" style="background:#e3f1fa; border-left:4px solid #2574a9; padding:9px 14px; border-radius:8px; margin-bottom:12px; font-size:0.84rem; color:#162a45; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+    <span><strong>คำแนะนำการเก็บรักษาข้อมูล:</strong> ระบบบันทึกข้อมูลแยกเฉพาะในเบราว์เซอร์ของเครื่องที่ใช้งานอยู่ แนะนำให้กดปุ่ม <strong>"ส่งออก JSON"</strong> บนแถบเครื่องมือด้านบนเพื่อสำรองไฟล์โครงการเก็บไว้ทุกครั้งหลังแก้ไขเสร็จ</span>
+    <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('btnExportJSON').click()">ส่งออก JSON สำรองข้อมูลทันที</button>
+  </div-->
+  <!--div class="disclaimer-banner">
+    <strong>ข้อจำกัดความรับผิดชอบทางวิศวกรรม:</strong> ระบบนี้เป็นเครื่องมือสนับสนุนการวางแผนและออกแบบเบื้องต้น (Preliminary Planning &amp; Design Tool) เท่านั้น <strong>ไม่ใช่แบบก่อสร้างที่ผ่านการรับรองทางวิศวกรรม</strong> การกำหนดความลาดข้าง เสถียรภาพของลาดดิน ฐานราก และขนาดอาคารระบายน้ำล้น (Spillway) ต้องได้รับการตรวจสอบและรับรองจากวิศวกรผู้เชี่ยวชาญก่อนดำเนินการก่อสร้างจริง
+  </div-->
+
+  <!-- KPI Cards -->
+  <div class="kpi-grid" id="kpiGrid"></div>
+ 
+  <!-- Dynamic Alerts -->
+  <!-- 2. กล่องแจ้งเตือนอัจฉริยะ -->
+  <div id="alertSectionWrap" style="margin-bottom:14px;">
+    <div style="font-size:0.86rem; font-weight:700; color:var(--text-navy); margin-bottom:6px; display:flex; align-items:center; gap:6px;">
+      <span>แถบแจ้งเตือนอัจฉริยะ</span>
+    </div>
+    <div id="alertContainer" class="alert-stack" style="margin-bottom:0;"></div>
+  </div>
+
+
 
   <!-- TAB 1: POND DESIGN & GEOMETRY -->
   <div class="tab-panel active" id="tab-pond">
     <div class="card">
       <div class="card-header">
-        <div class="card-title">ข้อมูลโครงการและรูปแบบการออกแบบสระ (Project Info &amp; Design Mode)</div>
+        <div class="card-title">ข้อมูลสระ</div>
         <span class="badge badge-water">Single Source of Truth</span>
       </div>
       <div class="form-grid" style="margin-bottom:14px;">
@@ -1105,6 +1112,7 @@
 </div>
 
 <script>
+
 (function() {
   "use strict";
 
